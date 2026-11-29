@@ -1,4 +1,4 @@
-"""Explainable metadata similarity (FR-01) and the shared scoring functions.
+"""Explainable metadata similarity (FR-01, FR-02) and the shared scoring functions.
 
 The module-level functions are the project's only scoring implementation;
 FR-03 and FR-05 import ``score_video`` directly. Method (SRS 6.3):
@@ -20,15 +20,19 @@ import re
 import unicodedata
 from collections import Counter
 from collections.abc import Iterable
+from dataclasses import replace
+from urllib.parse import unquote, urlsplit
 
-from youtube_mcp.errors import UnavailableError
-from youtube_mcp.models import QuotaCost, ScoredVideo, Video
+from youtube_mcp.errors import InsufficientDataError, NotFoundError, UnavailableError
+from youtube_mcp.models import Channel, QuotaCost, ScoredChannel, ScoredVideo, Video
 
 __all__ = [
+    "CHANNEL_WEIGHTS",
     "VIDEO_WEIGHTS",
     "SimilarityService",
     "keywords",
     "rank",
+    "score_channel",
     "score_video",
     "tokens",
     "total_cost",
@@ -36,11 +40,20 @@ __all__ = [
 ]
 
 VIDEO_WEIGHTS = {"title": 0.40, "description": 0.20, "tags": 0.20, "category": 0.10, "channel": 0.10}
-LABELS = {"title": "title", "description": "description", "tags": "tag"}
+CHANNEL_WEIGHTS = {
+    "title": 0.20, "description": 0.35, "keywords": 0.25, "topics": 0.15, "recent_uploads": 0.05,
+}
+PHRASES = {
+    "title": "shared title words", "description": "shared description words",
+    "tags": "shared tag words", "keywords": "shared keywords", "topics": "shared topics",
+    "recent_uploads": "shared words in recent uploads",
+}
 
 SEARCH_RESULTS = 50  # per search page (API maximum)
 MAX_CANDIDATES = 100  # at most 2 search pages x 50 results
 CANDIDATE_BATCHES = MAX_CANDIDATES // 50  # videos.list / channels.list batches of 50
+RECENT_UPLOADS = 10
+RECENT_UPLOADS_COST = 3  # channels.list + playlistItems.list + videos.list per channel
 MAX_QUERY_TERMS = 6
 MAX_QUERY_CHARS = 100
 
@@ -110,7 +123,7 @@ def _combine(features: dict, weights: dict[str, float], exact_reasons: dict[str,
         if name in exact_reasons:
             parts.append(exact_reasons[name])
         else:
-            parts.append(f"shared {LABELS[name]} words: {', '.join(present[name][1])}")
+            parts.append(f"{PHRASES[name]}: {', '.join(present[name][1])}")
     if not parts:
         return score, "No overlapping metadata."
     reason = "; ".join(parts[:3])
@@ -127,6 +140,35 @@ def score_video(source: Video, candidate: Video) -> tuple[float, str]:
         "channel": _exact_feature(source.channel_id or None, candidate.channel_id or None),
     }
     return _combine(features, VIDEO_WEIGHTS, {"category": "same category", "channel": "same channel"})
+
+
+def _topic_tokens(topics: Iterable[str]) -> list[str]:
+    names = []
+    for topic in topics:
+        segment = urlsplit(topic).path.rsplit("/", 1)[-1] if "://" in topic else topic
+        names.append(unquote(segment).replace("_", " "))
+    return _tokens_of(names)
+
+
+def _upload_tokens(channel: Channel) -> list[str]:
+    return _tokens_of(text for video in channel.recent_uploads for text in (video.title, *video.tags))
+
+
+def _channel_profile(channel: Channel) -> dict[str, list[str]]:
+    return {
+        "title": tokens(channel.title),
+        "description": tokens(channel.description),
+        "keywords": _tokens_of(channel.keywords),
+        "topics": _topic_tokens(channel.topics),
+        "recent_uploads": _upload_tokens(channel),
+    }
+
+
+def score_channel(source: Channel, candidate: Channel) -> tuple[float, str]:
+    """Score ``candidate`` against ``source`` with the SRS 6.3 channel weights."""
+    a, b = _channel_profile(source), _channel_profile(candidate)
+    features = {name: _text_feature(a[name], b[name]) for name in CHANNEL_WEIGHTS}
+    return _combine(features, CHANNEL_WEIGHTS, {})
 
 
 def rank(items, key_id):
@@ -161,7 +203,7 @@ def _search(search, queries: list[str], exclude: set[str]) -> list[str]:
 
 
 class SimilarityService:
-    """FR-01 similar videos over a ``YouTubeProvider``."""
+    """FR-01 similar videos and FR-02 similar channels over a ``YouTubeProvider``."""
 
     def __init__(self, provider, quota):
         self.provider = provider
@@ -204,3 +246,50 @@ class SimilarityService:
             seen.add(duplicate)
             results.append(item)
         return results[:n]
+
+    # FR-02
+
+    def similar_channels(self, channel_ref: str, n: int = 10) -> list[ScoredChannel]:
+        """Rank channels similar to ``channel_ref`` (a validated UC ID or ``@handle``)."""
+        is_handle = channel_ref.startswith("@")
+        with self.quota.tool_scope():
+            self.quota.check(total_cost(self.quota, {
+                "channels.list": (1 if is_handle else 0) + 1 + RECENT_UPLOADS_COST
+                + CANDIDATE_BATCHES + RECENT_UPLOADS_COST * n,
+                "search.list": 2,
+            }))
+            channel_id = self.provider.resolve_channel(channel_ref) if is_handle else channel_ref
+            found = self.provider.get_channels([channel_id])
+            source = next((c for c in found if c.channel_id == channel_id), None)
+            if source is None:
+                raise NotFoundError("The channel could not be found.")
+            source = replace(source, recent_uploads=tuple(
+                self.provider.get_recent_uploads(channel_id, RECENT_UPLOADS)))
+            profile = _channel_profile(source)
+            if not any(profile[name] for name in CHANNEL_WEIGHTS if name != "title"):
+                raise InsufficientDataError(
+                    "The channel has too little public metadata to compare.",
+                    "Try a channel with a description, keywords, topics or uploads.",
+                )
+            topic_terms = keywords(profile["keywords"] + profile["topics"] + profile["description"], 4)
+            queries = [_query(profile["title"]), _query(topic_terms)]
+            ids = _search(
+                lambda q, pages: self.provider.search_channels(q, max_results=SEARCH_RESULTS),
+                queries, {channel_id},
+            )
+            candidates = [c for c in (self.provider.get_channels(ids) if ids else [])
+                          if c.channel_id != channel_id]
+            unique = list({c.channel_id: c for c in candidates}.values())
+            # Fetch recent uploads only for the top n (weight 0.05) to bound quota.
+            preliminary = rank([ScoredChannel(c, *score_channel(source, c)) for c in unique],
+                               lambda s: s.channel.channel_id)[:n]
+            enriched = []
+            for item in preliminary:
+                try:
+                    uploads = tuple(self.provider.get_recent_uploads(
+                        item.channel.channel_id, RECENT_UPLOADS))
+                except NotFoundError:
+                    uploads = ()
+                enriched.append(replace(item.channel, recent_uploads=uploads))
+        return rank([ScoredChannel(c, *score_channel(source, c)) for c in enriched],
+                    lambda s: s.channel.channel_id)
