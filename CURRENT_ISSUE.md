@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #11 |
-| Title   | Implement recommendation service (FR-03) |
-| Owner   | Saketh Kumar Reddy Chagari (`ChadDadChag`) |
+| Issue   | #12 |
+| Title   | Implement engagement analysis (FR-04) |
+| Owner   | Shashank Peddi (`vicky150612`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | New `services/recommendation.py`; `LIBRARY_READ_COST = 58` added to `providers/base.py`; shared helpers in `similarity.py` made public + cached tokenising; 4 new synthetic candidate videos in `provider.json`. Tests: `tests/unit/test_recommendation.py`, `tests/integration/test_recommendations.py`. |
+| Notes   | New `services/analysis.py` (`AnalysisService.analyse`, pure `build_report`, duration bucket constants, definition text). Tests: `tests/unit/test_analysis.py`, `tests/integration/test_engagement_analysis.py`. |
 
 ## Work log
 
@@ -32,6 +32,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:28 | #9 | FR-01 scoring + similar videos service, tests; all checks pass |
 | 2026-11-29 | | 18:30 | #10 | FR-02 channel scoring + similar channels service, tests; all checks pass |
 | 2026-11-29 | | 18:34 | #11 | FR-03 recommendation service, tests; all checks pass |
+| 2026-11-29 | | 18:40 | #12 | FR-04 engagement analysis service, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
