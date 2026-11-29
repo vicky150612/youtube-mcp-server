@@ -24,6 +24,7 @@ __all__ = [
     "iso_date",
     "periods",
     "playlist_constraints",
+    "proposal_id",
     "video_id",
 ]
 
@@ -40,6 +41,7 @@ HANDLE = re.compile(r"@[A-Za-z0-9._-]{3,30}")
 LANGUAGE = re.compile(r"[a-z]{2,3}")
 ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+PROPOSAL_ID = re.compile(r"[A-Za-z0-9_-]{22,64}")
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
 
 VIDEO_MESSAGE = "Use a YouTube video ID, watch URL, youtu.be URL or Shorts URL."
@@ -153,6 +155,13 @@ def periods(values: Any) -> tuple[Period, ...]:
             raise ValidationError("A period's start must be on or before its end.")
         result.append(Period(start, end))
     return tuple(result)
+
+
+def proposal_id(value: Any) -> str:
+    """Return a syntactically valid proposal ID (URL-safe base64, 22 to 64 characters)."""
+    if not isinstance(value, str) or not PROPOSAL_ID.fullmatch(value):
+        raise ValidationError("Use the proposal_id returned by propose_playlist.")
+    return value
 
 
 def _language(value: Any) -> str | None:

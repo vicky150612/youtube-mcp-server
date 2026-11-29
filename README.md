@@ -36,3 +36,23 @@ Launch fixture mode with
 Live mode needs the environment variables listed in
 [docs/api/provider.md](docs/api/provider.md). Keep client secret files and
 tokens outside the repository.
+
+## Tools
+
+| Tool | Requirement | Writes |
+| --- | --- | --- |
+| `find_similar_videos(video_ref, n=10)` | FR-01 | No |
+| `find_similar_channels(channel_ref, n=10)` | FR-02 | No |
+| `recommend_videos(n=10, filters?)` | FR-03 | No |
+| `analyse_engagement(periods?)` | FR-04 | No |
+| `propose_playlist(topic, total_duration_s, max_video_s, language?, allow_unknown_language?)` | FR-05 | No |
+| `create_playlist_from_proposal(proposal_id)` | FR-05 | Yes, after MCP elicitation confirms the exact proposal |
+| `cancel_playlist_proposal(proposal_id)` | FR-05 | No |
+| `get_video_details(video_ref)` | SK-05 | No |
+| `auth_status()`, `get_quota_status()` | NFR-02/03 | No |
+
+Every tool returns `{"ok": true, "data": ..., "summary": ...}` or
+`{"ok": false, "error": {"code", "message", "next_action"}}`. Contracts are in
+the [architecture plan](docs/architecture/Architecture_and_Interface_Plan.md)
+Section 4. A client without form elicitation cannot create playlists; it gets a
+`confirmation_failed` error with a manual export of the proposal.

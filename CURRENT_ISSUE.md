@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #14 |
-| Title   | Implement playlist confirmation and creation safety |
+| Issue   | #15 |
+| Title   | Integrate MCP tools with services |
 | Owner   | Shashank Peddi (`vicky150612`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | Added `prepare`/`create`/`cancel` and `manual_export` to `services/playlist.py` (plan §3 step order, replay-safe `creating` transition, partial-failure reporting). Tests: `tests/integration/test_playlist_creation.py`. |
+| Notes   | New `mcp/tools.py` registers all 10 tools; create uses SDK `Resolve`/`Elicit` (MRTR) bound to proposal ID + digest; `validation.proposal_id`; README tools table. Tests: `tests/e2e/test_workflows.py`. |
 
 ## Work log
 
@@ -35,6 +35,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:40 | #12 | FR-04 engagement analysis service, tests; all checks pass |
 | 2026-11-29 | | 18:43 | #13 | FR-05 proposal generation + store, tests; all checks pass |
 | 2026-11-29 | | 18:47 | #14 | Confirmation gate, create/cancel safety, tests; all checks pass |
+| 2026-11-29 | | 18:50 | #15 | All 10 MCP tools wired, elicitation gate, e2e per FR; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 

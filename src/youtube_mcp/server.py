@@ -1,19 +1,16 @@
 """Stdio entry point and provider composition for team MCP integration."""
 import argparse
-from dataclasses import asdict
 import json
 import logging
 import os
 from pathlib import Path
 import re
-from typing import Any
 
 from platformdirs import user_state_path
 
 from youtube_mcp.auth.oauth import DesktopClient, OAuthManager
 from youtube_mcp.auth.tokens import KeyringTokenStore, ProtectedFileTokenStore
 from youtube_mcp.errors import AppError, ProviderError, UnavailableError
-from youtube_mcp.mcp import schemas
 from youtube_mcp.providers.cached import CachingProvider
 from youtube_mcp.providers.fixture import FixtureProvider
 from youtube_mcp.providers.live import LiveProvider
@@ -66,39 +63,14 @@ def video_details(provider, quota, video_ref):
     return videos[0]
 
 
-def create_server(provider, quota):
+def create_server(provider, quota, clock=None):
+    """Build the MCP server with all ten tools (see ``youtube_mcp.mcp.tools``)."""
     from mcp.server import MCPServer
-    from mcp.types import ToolAnnotations
+
+    from youtube_mcp.mcp.tools import register_tools
 
     server = MCPServer("YouTube MCP")
-
-    @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def auth_status() -> dict[str, Any]:
-        """Report YouTube authorisation state and granted scopes."""
-        return schemas.run_tool(
-            "auth_status", lambda: asdict(provider.auth_status()), "YouTube auth status."
-        )
-
-    @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def get_quota_status() -> dict[str, Any]:
-        """Report locally tracked quota and next Pacific reset."""
-        def action():
-            status = quota.status()
-            data = asdict(status)
-            data["resets_at"] = status.resets_at.isoformat()
-            return data
-
-        return schemas.run_tool("get_quota_status", action, "Local quota status.")
-
-    @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def get_video_details(video_ref: str) -> dict[str, Any]:
-        """Retrieve public details for a video ID, watch URL, short URL or Shorts URL."""
-        return schemas.run_tool(
-            "get_video_details",
-            lambda: asdict(video_details(provider, quota, video_ref)),
-            "Public video metadata.",
-        )
-
+    register_tools(server, provider, quota, clock)
     return server
 
 
