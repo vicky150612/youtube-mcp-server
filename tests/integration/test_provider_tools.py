@@ -21,6 +21,17 @@ def test_over_budget_tool_makes_zero_provider_calls(provider):
     assert provider.calls == []
 
 
+@pytest.mark.parametrize("ref", [
+    "", "short", "https://youtube.com.evil.example/watch?v=Fixture0001",
+    "Fixture0001\nprivacy=public", "<script>alert(1)</script>", "'; DROP TABLE videos; --",
+])
+def test_invalid_video_refs_never_reach_provider(provider, ref):
+    quota = QuotaManager(QuotaLedger())
+    with pytest.raises(ValidationError):
+        video_details(provider, quota, ref)
+    assert provider.calls == []
+
+
 def test_malformed_tool_input_makes_zero_provider_calls(provider):
     quota = QuotaManager(QuotaLedger())
     with pytest.raises(ValidationError):

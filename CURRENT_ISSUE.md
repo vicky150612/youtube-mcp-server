@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #6 |
-| Title   | Set up pytest and test structure |
+| Issue   | #5 |
+| Title   | Implement FixtureProvider |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | pyproject/pytest config and README setup were already on main. Added layer markers, `tests/conftest.py` (fixture_provider, fake_clock, fixtures_dir), `tests/unit/test_smoke.py`, README test notes. |
+| Notes   | Provider methods/call log were already on main. Added error-config checks + `set_error`, fixed raising AppError classes, ISO `duration` support, starter fixtures in `tests/fixtures/provider.json`, `tests/unit/test_fixture_provider.py`. |
 
 ## Work log
 
@@ -22,6 +22,9 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 17:50 | #3 | Protocol docstrings and conformance tests; all checks pass |
 | 2026-11-29 | | 17:55 | #4 | Error docstrings, default actions, unit tests; all checks pass |
 | 2026-11-29 | | 17:58 | #6 | Markers, conftest fixtures, smoke test, README; all checks pass |
+| 2026-11-29 | | 18:01 | #7 | Validation module, server refactor, tests; all checks pass |
+| 2026-11-29 | | 18:05 | #8 | Envelope helpers, internal_error handling, MCP client tests; all checks pass |
+| 2026-11-29 | | 18:09 | #5 | FixtureProvider errors, starter fixtures, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
