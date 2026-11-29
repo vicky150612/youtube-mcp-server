@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #18 |
-| Title   | Implement quota manager |
+| Issue   | #19 |
+| Title   | Implement metadata cache |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | `quota/` was already on main (PR #26). Added `tests/unit/test_quota_manager.py` (cost table, check vs record, over budget, Pacific/DST reset, exhaustion, search cap, concurrency, persistence). |
+| Notes   | `cache/` and `providers/cached.py` were already on main (PR #26). Added `tests/unit/test_cache.py` (24 h TTL, LRU, hits make no call and cost no quota, library/auth/search/writes never cached, failures not cached). |
 
 ## Work log
 
@@ -28,6 +28,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:16 | #16 | Live provider mapping/error tests; all checks pass |
 | 2026-11-29 | | 18:18 | #17 | OAuth flow tests; all checks pass |
 | 2026-11-29 | | 18:19 | #18 | Quota manager unit tests; all checks pass |
+| 2026-11-29 | | 18:21 | #19 | Cache unit tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
