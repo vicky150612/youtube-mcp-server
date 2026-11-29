@@ -88,6 +88,51 @@
       "language": "en",
       "duration": "PT1H2M10S",
       "published_at": "2026-03-20T09:00:00Z"
+    },
+    {
+      "video_id": "Fixture0009",
+      "title": "Synthetic SQL indexing explained",
+      "channel_id": "UC0000000000000000000001",
+      "channel_title": "Synthetic classroom",
+      "description": "An invented explainer on SQL indexes.",
+      "tags": ["database", "sql", "indexing"],
+      "category_id": "27",
+      "language": "en",
+      "duration_s": 420,
+      "published_at": "2026-04-02T09:00:00Z"
+    },
+    {
+      "video_id": "Fixture0010",
+      "title": "Synthetic pasta recipe",
+      "channel_id": "UC0000000000000000000003",
+      "channel_title": "Synthetic kitchen",
+      "description": "An invented weeknight recipe.",
+      "tags": ["cooking", "recipes"],
+      "category_id": "26",
+      "language": "en",
+      "duration_s": 900,
+      "published_at": "2026-04-05T18:00:00Z"
+    },
+    {
+      "video_id": "Fixture0011",
+      "title": "Synthetic database course in Spanish",
+      "channel_id": "UC0000000000000000000001",
+      "channel_title": "Synthetic classroom",
+      "tags": ["database", "course"],
+      "category_id": "27",
+      "language": "es",
+      "duration_s": 1500,
+      "published_at": "2026-04-10T09:00:00Z"
+    },
+    {
+      "video_id": "Fixture0012",
+      "title": "Synthetic database podcast with unknown duration",
+      "channel_id": "UC0000000000000000000002",
+      "channel_title": "Synthetic hidden-count channel",
+      "tags": ["database"],
+      "category_id": "27",
+      "language": "en",
+      "published_at": "2026-04-12T09:00:00Z"
     }
   ],
   "channels": [

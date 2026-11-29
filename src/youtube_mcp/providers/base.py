@@ -10,6 +10,12 @@ from typing import Protocol
 
 from youtube_mcp.models import AuthStatus, Channel, Library, Video
 
+# Worst-case general units for one get_library() call under the fixed library read
+# limits (plan Section 2, "Library read limits"; docs/adr/quota-and-cache.md).
+# Services pre-check this before calling get_library(). Change it only together
+# with the limits table in a reviewed PR.
+LIBRARY_READ_COST = 58
+
 
 class YouTubeProvider(Protocol):
     """All YouTube operations used by application services.
