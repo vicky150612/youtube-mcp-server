@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #16 |
-| Title   | Implement YouTube API provider |
+| Issue   | #17 |
+| Title   | Implement OAuth authentication |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | `providers/live.py` was already on main (PR #26, uses httpx against the official REST API, not google-api-python-client). Added `tests/unit/test_live_mapping.py` (mapping, error table, retries, malformed responses, API boundary). |
+| Notes   | `auth/` was already on main (PR #26). Added `tests/unit/test_oauth_flow.py` (PKCE S256, loopback + state check, incremental scopes, refresh-only storage, invalid_grant deletion, sign-out revoke, no token logging). |
 
 ## Work log
 
@@ -26,6 +26,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:05 | #8 | Envelope helpers, internal_error handling, MCP client tests; all checks pass |
 | 2026-11-29 | | 18:09 | #5 | FixtureProvider errors, starter fixtures, tests; all checks pass |
 | 2026-11-29 | | 18:16 | #16 | Live provider mapping/error tests; all checks pass |
+| 2026-11-29 | | 18:18 | #17 | OAuth flow tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
