@@ -2,22 +2,52 @@
 import json
 
 from youtube_mcp.auth.oauth import READ_SCOPE, WRITE_SCOPE
-from youtube_mcp.errors import AuthRequiredError, NotFoundError, ValidationError
+from youtube_mcp.errors import AppError, AuthRequiredError, NotFoundError, ValidationError
 from youtube_mcp.models import AuthStatus, Channel, Library, LikedVideo, PlaylistItem
-from youtube_mcp.models import Subscription, UserPlaylist, Video
+from youtube_mcp.models import Subscription, UserPlaylist, Video, parse_iso8601_duration
+from youtube_mcp.providers.base import YouTubeProvider
 from youtube_mcp.providers.live import _date
 
 
+PROTOCOL_METHODS = frozenset(
+    name for name in vars(YouTubeProvider) if not name.startswith("_")
+)
+
+
+def _check_error(method, error):
+    if method not in PROTOCOL_METHODS:
+        raise ValueError(f"Unknown provider method for fixture error: {method!r}")
+    if not (isinstance(error, AppError) or isinstance(error, type) and issubclass(error, AppError)):
+        raise TypeError(f"Fixture error for {method!r} must be an AppError instance or subclass.")
+
+
 class FixtureProvider:
+    """Implements ``YouTubeProvider`` over synthetic data from ``tests/fixtures/``.
+
+    - ``calls`` records every call as ``(method, *args)``, so tests can assert
+      that invalid or over-budget workflows make zero provider calls.
+    - ``errors`` maps any Protocol method name to an ``AppError`` instance or
+      subclass that the method raises (after recording the call). Use
+      ``set_error`` to change it during a test.
+    - A video row may give ``duration_s`` directly or an ISO 8601 ``duration``
+      string, which goes through the shared parser (unparseable -> ``None``).
+    - No quota accounting; services own quota pre-checks.
+    """
+
     def __init__(self, data=None, *, errors=None, authorised=True):
         self.data = data or {}
-        self.errors = errors or {}
+        self.errors = {}
+        for method, error in (errors or {}).items():
+            self.set_error(method, error)
         self.calls = []
         self.authorised = authorised
         self.writable = False
         self.created = {}
         self.videos = {}
         for row in self.data.get("videos", []):
+            row = dict(row)
+            if "duration" in row:
+                row["duration_s"] = parse_iso8601_duration(row.pop("duration"))
             video = Video(**{**row, "tags": tuple(row.get("tags", [])),
                              "published_at": _date(row.get("published_at"))})
             self.videos[video.video_id] = video
@@ -32,11 +62,21 @@ class FixtureProvider:
         with open(path, encoding="utf-8") as stream:
             return cls(json.load(stream), **kwargs)
 
+    def set_error(self, method, error):
+        """Make ``method`` raise ``error`` (an AppError instance or subclass); None clears it."""
+        if error is None:
+            self.errors.pop(method, None)
+            return
+        _check_error(method, error)
+        self.errors[method] = error
+
     def _call(self, method, *args):
         self.calls.append((method, *args))
         if method in self.errors:
             error = self.errors[method]
-            raise error() if callable(error) else error
+            if isinstance(error, type):
+                error = error(f"Fixture error configured for {method}.")
+            raise error
 
     def _auth(self, *, write=False):
         if not self.authorised or (write and not self.writable):

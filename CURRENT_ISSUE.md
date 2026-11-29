@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #8 |
-| Title   | Create basic MCP server skeleton |
-| Owner   | Shashank Peddi (`vicky150612`) |
+| Issue   | #5 |
+| Title   | Implement FixtureProvider |
+| Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | stdio entry point and 3 read-only tools were already on main. Added `mcp/schemas.py` (success/error/internal_error/run_tool), tools now use it, `tests/unit/test_schemas.py`, `tests/e2e/test_server.py`. |
+| Notes   | Provider methods/call log were already on main. Added error-config checks + `set_error`, fixed raising AppError classes, ISO `duration` support, starter fixtures in `tests/fixtures/provider.json`, `tests/unit/test_fixture_provider.py`. |
 
 ## Work log
 
@@ -24,6 +24,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 17:58 | #6 | Markers, conftest fixtures, smoke test, README; all checks pass |
 | 2026-11-29 | | 18:01 | #7 | Validation module, server refactor, tests; all checks pass |
 | 2026-11-29 | | 18:05 | #8 | Envelope helpers, internal_error handling, MCP client tests; all checks pass |
+| 2026-11-29 | | 18:09 | #5 | FixtureProvider errors, starter fixtures, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
