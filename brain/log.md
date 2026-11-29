@@ -27,6 +27,16 @@ relevant requirement, issue, or pull request references.
   caching. Added five notes listed in [[brain/index#YouTube provider research]].
   Related issues: #3 and #16 through #19. Review PR pending.
 
+- **2026-11-29 - brain-ingest (SK-01):** Summarised the SRS v1.0 similarity
+  rules (CON-03, §4 ranking rules, FR-01.4/01.6, FR-02.3, NFR-10, §6.3), the
+  Project Statement Implementation Note, and Wikipedia, Jaccard index,
+  'Weighted Jaccard similarity and distance' (accessed 2026-11-29). The
+  automated fetch failed, so the Wikipedia claims were rechecked against
+  section text the user supplied. Added
+  [[brain/resources/algorithms/metadata-similarity-scoring]].
+  Requirements: FR-01, FR-02, CON-03, NFR-10. Related issues: #9, #10.
+  Review PR pending.
+
 ## Source and relevance
 
 This log is the project record for Brain skill runs, as requested in Step 2.

@@ -37,6 +37,10 @@ archive.
 - [[brain/resources/youtube-api/api-retention|API caching and retention]]
 - [[brain/projects/youtube-mcp/provider-ai-session|Provider AI session]]
 
+## Similarity and recommendation research
+
+- [[brain/resources/algorithms/metadata-similarity-scoring|Metadata-based similarity scoring (FR-01, FR-02)]]
+
 ## Active work
 
 - Complete the setup and architecture/interface agreement as a team.
