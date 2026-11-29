@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #7 |
-| Title   | Implement common input validation |
+| Issue   | #8 |
+| Title   | Create basic MCP server skeleton |
 | Owner   | Shashank Peddi (`vicky150612`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | New `services/validation.py` (video_id, channel_ref, count, iso_date, periods, filters, playlist_constraints); `server.video_details` now uses it; `tests/unit/test_validation.py` + zero-provider-call integration tests. |
+| Notes   | stdio entry point and 3 read-only tools were already on main. Added `mcp/schemas.py` (success/error/internal_error/run_tool), tools now use it, `tests/unit/test_schemas.py`, `tests/e2e/test_server.py`. |
 
 ## Work log
 
@@ -23,6 +23,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 17:55 | #4 | Error docstrings, default actions, unit tests; all checks pass |
 | 2026-11-29 | | 17:58 | #6 | Markers, conftest fixtures, smoke test, README; all checks pass |
 | 2026-11-29 | | 18:01 | #7 | Validation module, server refactor, tests; all checks pass |
+| 2026-11-29 | | 18:05 | #8 | Envelope helpers, internal_error handling, MCP client tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
