@@ -37,6 +37,16 @@ relevant requirement, issue, or pull request references.
   Requirements: FR-01, FR-02, CON-03, NFR-10. Related issues: #9, #10.
   Review PR pending.
 
+- **2026-11-29 - brain-ingest (SK-01):** Mapped FR-01/FR-02 similarity
+  features to YouTube API fields and their missing or hidden cases. Sources:
+  saved copies (accessed 2026-11-29) of the official Videos, Channels,
+  channels.list and search.list reference pages; the SRS v1.0 (FR-01.1-01.3,
+  FR-01.6, FR-02.1-02.2, FR-02.4, §3.3, NFR-06.2, §6.3); and a read-only
+  review of the provider code. Added
+  [[brain/resources/youtube-api/similarity-metadata-fields]].
+  Requirements: FR-01, FR-02, NFR-06.2. Related issues: #9, #10.
+  Review PR pending.
+
 ## Source and relevance
 
 This log is the project record for Brain skill runs, as requested in Step 2.

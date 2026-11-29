@@ -40,6 +40,7 @@ archive.
 ## Similarity and recommendation research
 
 - [[brain/resources/algorithms/metadata-similarity-scoring|Metadata-based similarity scoring (FR-01, FR-02)]]
+- [[brain/resources/youtube-api/similarity-metadata-fields|YouTube metadata fields for similarity (FR-01, FR-02)]]
 
 ## Active work
 
