@@ -47,6 +47,14 @@ relevant requirement, issue, or pull request references.
   Requirements: FR-01, FR-02, NFR-06.2. Related issues: #9, #10.
   Review PR pending.
 
+- **2026-11-29 - brain-ingest (SK-01):** Summarised content-based filtering
+  for FR-03. Sources: saved copies (accessed 2026-11-29) of the Google ML
+  course content-based basics and summary pages; the SRS v1.0 (§2.7, §3.3,
+  §4 intro, FR-03.1-03.5, NFR-10, BR-02, §6.3 Retention); the architecture
+  plan; and a read-only review of the provider code. Added
+  [[brain/resources/algorithms/content-based-recommendation]].
+  Requirements: FR-03, BR-02, NFR-10. Related issue: #11. Review PR pending.
+
 ## Source and relevance
 
 This log is the project record for Brain skill runs, as requested in Step 2.
