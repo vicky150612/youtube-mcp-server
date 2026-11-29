@@ -7,18 +7,18 @@ import os
 from pathlib import Path
 import re
 from typing import Any
-from urllib.parse import parse_qs, urlsplit
 
 from platformdirs import user_state_path
 
 from youtube_mcp.auth.oauth import DesktopClient, OAuthManager
 from youtube_mcp.auth.tokens import KeyringTokenStore, ProtectedFileTokenStore
-from youtube_mcp.errors import AppError, ProviderError, UnavailableError, ValidationError
+from youtube_mcp.errors import AppError, ProviderError, UnavailableError
 from youtube_mcp.providers.cached import CachingProvider
 from youtube_mcp.providers.fixture import FixtureProvider
 from youtube_mcp.providers.live import LiveProvider
 from youtube_mcp.quota.ledger import QuotaLedger
 from youtube_mcp.quota.manager import QuotaManager
+from youtube_mcp.services import validation
 
 
 def _desktop(path):
@@ -56,22 +56,7 @@ def build_live():
 
 
 def video_details(provider, quota, video_ref):
-    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_ref):
-        try:
-            url = urlsplit(video_ref)
-            if url.scheme in {"https", "http"}:
-                if url.netloc == "youtu.be":
-                    video_ref = url.path.removeprefix("/")
-                elif url.netloc in {"youtube.com", "www.youtube.com", "m.youtube.com"}:
-                    if url.path == "/watch":
-                        values = parse_qs(url.query).get("v", [])
-                        video_ref = values[0] if len(values) == 1 else ""
-                    elif url.path.startswith("/shorts/"):
-                        video_ref = url.path.removeprefix("/shorts/")
-        except ValueError:
-            raise ValidationError("Use a valid YouTube video ID or URL.") from None
-    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_ref):
-        raise ValidationError("Use a valid YouTube video ID or URL.")
+    video_ref = validation.video_id(video_ref)
     with quota.tool_scope():
         quota.check(quota.cost_of("videos.list"))
         videos = provider.get_videos([video_ref])
