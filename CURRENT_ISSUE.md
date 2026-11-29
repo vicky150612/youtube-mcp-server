@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #6 |
-| Title   | Set up pytest and test structure |
-| Owner   | Jithamanyu404 |
+| Issue   | #7 |
+| Title   | Implement common input validation |
+| Owner   | Shashank Peddi (`vicky150612`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | pyproject/pytest config and README setup were already on main. Added layer markers, `tests/conftest.py` (fixture_provider, fake_clock, fixtures_dir), `tests/unit/test_smoke.py`, README test notes. |
+| Notes   | New `services/validation.py` (video_id, channel_ref, count, iso_date, periods, filters, playlist_constraints); `server.video_details` now uses it; `tests/unit/test_validation.py` + zero-provider-call integration tests. |
 
 ## Work log
 
@@ -22,6 +22,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 17:50 | #3 | Protocol docstrings and conformance tests; all checks pass |
 | 2026-11-29 | | 17:55 | #4 | Error docstrings, default actions, unit tests; all checks pass |
 | 2026-11-29 | | 17:58 | #6 | Markers, conftest fixtures, smoke test, README; all checks pass |
+| 2026-11-29 | | 18:01 | #7 | Validation module, server refactor, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
