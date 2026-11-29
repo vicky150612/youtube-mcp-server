@@ -6,20 +6,21 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #3 |
-| Title   | Define YouTubeProvider Protocol |
+| Issue   | #4 |
+| Title   | Implement common application errors |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | Signatures were already on main (PR #26). Added docstrings to `providers/base.py` and `tests/unit/test_provider_protocol.py`. |
+| Notes   | Classes were already on main (PR #26). Added docstrings, `__all__` and clearer default actions to `errors.py`, plus `tests/unit/test_errors.py`. |
 
 ## Work log
 
 | Date | Start | End | Issue | What I did |
 |---|---|---|---|---|
 | 2026-11-29 | | 17:50 | #3 | Protocol docstrings and conformance tests; all checks pass |
+| 2026-11-29 | | 17:55 | #4 | Error docstrings, default actions, unit tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
