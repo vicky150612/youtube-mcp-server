@@ -131,7 +131,7 @@ These points are interpretation, not source text.
   not filter them out by score.
 - **Existing design alignment.** The architecture plan
   (`docs/architecture/Architecture_and_Interface_Plan.md`, "Determinism
-  (NFR-10)") already proposes several rules, all still pending team review:
+  (NFR-10)") sets several rules, agreed by the team on 2026-11-29:
   - lowercase plus Unicode NFKC, splitting on non-alphanumerics
   - rounding scores to 4 decimal places
   - breaking ties by ascending ID
@@ -158,7 +158,7 @@ These points are interpretation, not source text.
   less stable across calls.
 - **Tie-breaking.** NFR-10 needs a stable order. The architecture plan rounds
   scores to 4 decimal places before sorting, then breaks ties by ascending ID;
-  this is still pending team review.
+  the team agreed this on 2026-11-29.
 - **Meaning of "missing".** Does "missing" refer to the source feature
   (FR-01.6), the candidate feature, or either one? What should happen when
   both token sets are empty, which makes the formula's denominator zero?

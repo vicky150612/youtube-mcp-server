@@ -62,12 +62,16 @@ def _channel(row):
     except ValueError:
         tokens = tuple(keywords.split())
     custom = snippet.get("customUrl", "")
+    # A hidden subscriber count is unknown, not zero (SRS 6.3).
+    hidden = stats.get("hiddenSubscriberCount")
+    subscribers = None if hidden else _number(stats.get("subscriberCount"))
     return Channel(
         channel_id=row["id"], title=snippet["title"], description=snippet.get("description"),
         handle=custom if custom.startswith("@") else None,
         topics=tuple(row.get("topicDetails", {}).get("topicCategories", [])),
-        keywords=tokens, subscriber_count=None if stats.get("hiddenSubscriberCount")
-        else _number(stats.get("subscriberCount")), video_count=_number(stats.get("videoCount")),
+        keywords=tokens,
+        subscriber_count=subscribers,
+        video_count=_number(stats.get("videoCount")),
         uploads_playlist_id=row.get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads"),
     )
 

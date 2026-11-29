@@ -6,6 +6,7 @@ import logging
 import os
 from pathlib import Path
 import re
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from platformdirs import user_state_path
@@ -86,7 +87,7 @@ def create_server(provider, quota):
     server = MCPServer("YouTube MCP")
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def auth_status() -> dict:
+    def auth_status() -> dict[str, Any]:
         """Report YouTube authorisation state and granted scopes."""
         try:
             return {"ok": True, "data": asdict(provider.auth_status()), "summary": "YouTube auth status."}
@@ -94,7 +95,7 @@ def create_server(provider, quota):
             return {"ok": False, "error": error.as_dict()}
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def get_quota_status() -> dict:
+    def get_quota_status() -> dict[str, Any]:
         """Report locally tracked quota and next Pacific reset."""
         status = quota.status()
         data = asdict(status)
@@ -102,7 +103,7 @@ def create_server(provider, quota):
         return {"ok": True, "data": data, "summary": "Local quota status."}
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
-    def get_video_details(video_ref: str) -> dict:
+    def get_video_details(video_ref: str) -> dict[str, Any]:
         """Retrieve public details for a video ID, watch URL, short URL or Shorts URL."""
         try:
             video = video_details(provider, quota, video_ref)

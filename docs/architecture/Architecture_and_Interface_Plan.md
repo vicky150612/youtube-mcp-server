@@ -1,16 +1,16 @@
 # Architecture and Interface Agreement
 
-**Status:** Draft for team agreement  
-**Source:** SRS v1.0  
-**Language:** Python 3.12  
-**Models:** Frozen dataclasses  
+**Status:** Agreed by all three team members (2026-11-29)\
+**Source:** SRS v1.0\
+**Language:** Python 3.12\
+**Models:** Frozen dataclasses\
 **Interfaces:** `typing.Protocol`
 
 This document defines the shared interfaces and architectural decisions that all three team members must follow. The SRS is the source of truth; changes to this agreement must be reviewed and recorded.
 
 ## Project Module Layout
 
-This layout matches the initial repository setup. Do not create a second package named `ytmcp` or use singular `provider/`.
+This layout matches the initial repository setup. Do not create a second package named `ytmcp` or use singular `provider/`. Modules marked *(Stage 2)* are planned but not yet created; everything else exists as of 2026-11-29.
 
 ```text
 src/youtube_mcp/
@@ -35,14 +35,14 @@ src/youtube_mcp/
     cached.py     # CachingProvider wrapper (24-hour public metadata cache)
   services/
     __init__.py
-    similarity.py # SimilarityService + shared pure scoring functions
-    recommendations.py
-    analysis.py
-    playlist.py
-    validation.py
+    similarity.py # SimilarityService + shared pure scoring functions (Stage 2)
+    recommendations.py  # (Stage 2)
+    analysis.py         # (Stage 2)
+    playlist.py         # (Stage 2)
+    validation.py       # (Stage 2) shared ref/input validation
   auth/
     __init__.py
-    oauth.py      # PKCE flow, incremental scopes, sign-out
+    oauth.py      # PKCE flow, two-stage (read, then write) authorisation, sign-out
     tokens.py     # OS credential store (fallback: user-only file)
   quota/
     __init__.py
@@ -53,8 +53,8 @@ src/youtube_mcp/
     store.py      # TTL key/value store used by providers/cached.py
   mcp/
     __init__.py
-    tools.py
-    schemas.py
+    tools.py      # (Stage 2)
+    schemas.py    # (Stage 2)
 
 tests/
   unit/
@@ -68,6 +68,8 @@ docs/
 ```
 
 **Rule:** Only `providers/live.py` (and `auth/`, for the OAuth flow) communicates with Google/YouTube. Services receive internal models and never process raw API JSON.
+
+**Current shell:** `server.py` is the stdio entry point. It currently registers only `auth_status`, `get_quota_status` and `get_video_details`, and it contains interim video-reference parsing for `get_video_details`. In Stage 2, move that parsing into `services/validation.py` and the tool definitions into `mcp/tools.py`, so that one validator serves every tool.
 
 ## 1. Common Data Models
 
@@ -148,9 +150,10 @@ class Library:
     subscriptions: tuple[Subscription, ...]
     playlists: tuple[UserPlaylist, ...]
     playlist_items: tuple[PlaylistItem, ...]   # items of the playlists above
+    truncated: bool = False                    # True if any source hit a read limit
 ```
 
-`Library` is an in-memory snapshot only; it is never persisted or cached (SRS 6.3 Retention). Liked videos come from the likes playlist when available (gives `added_at`); otherwise `added_at=None`.
+`Library` is an in-memory snapshot only; it is never persisted or cached (SRS 6.3 Retention). Liked videos come from the likes playlist when available (gives `added_at`); otherwise `added_at=None`. Each source is read up to a fixed limit (see "Library read limits" in Section 2). `truncated=True` tells FR-03 and FR-04 that the snapshot is partial, and the FR-04 report's `definition` must say so.
 
 ### Shared Filters and Period Models
 
@@ -260,19 +263,23 @@ class CreatedPlaylist:
 ### Quota Models
 
 ```python
-Bucket = Literal["general", "search"]
+Bucket = Literal["general", "search", "videos_insert"]
 
 @dataclass(frozen=True)
 class QuotaCost:
-    general: int = 0
-    search: int = 0
+    general: int = 0        # units from the 10,000/day pool
+    search: int = 0         # search.list calls from the 100/day bucket
+    videos_insert: int = 0  # SRS CON-02 bucket; tracked, but the product never uploads
 
 @dataclass(frozen=True)
 class QuotaStatus:
     general_remaining: int
     search_remaining: int
-    resets_at: datetime
+    resets_at: datetime     # next midnight Pacific Time
+    videos_insert_remaining: int = 100
 ```
+
+SRS CON-02 names three buckets, so the ledger keeps three counters (see `docs/adr/quota-and-cache.md`).
 
 ## 2. YouTube Provider Interface
 
@@ -305,8 +312,10 @@ class YouTubeProvider(Protocol):
     # Authentication
     def auth_status(self) -> AuthStatus: ...
     def ensure_write_scope(self) -> None: ...
-    # Requests the `youtube` scope incrementally; called by PlaylistService.create() only,
-    # after the write-quota pre-check and before elicitation. Raises AuthRequiredError if not granted.
+    # Stage 2 of incremental authorisation: obtains the `youtube` write grant only when
+    # playlist creation starts. Called by PlaylistService.create() only, after the write-quota
+    # pre-check and before elicitation. Raises AuthRequiredError if not granted.
+    # See "Authorisation stages" below and docs/adr/desktop-oauth-grants.md.
     def sign_out(self) -> None: ...  # revokes and deletes stored tokens
 ```
 
@@ -316,6 +325,15 @@ class AuthStatus:                    # models/auth.py
     state: Literal["ok", "needs_authorisation", "expired"]
     scopes: tuple[str, ...]          # granted scopes; empty when not authorised
 ```
+
+### Authorisation stages
+
+The team chose incremental authorisation in two stages (SRS §3.3, NFR-03.1):
+
+1. **Read stage.** Scope `youtube.readonly`. Granted once with `python -m youtube_mcp.server --authorise` (Desktop loopback flow with PKCE S256). It covers every read tool: FR-01 to FR-04 user data and `get_video_details`.
+2. **Write stage.** Scope `youtube`. Requested only when `create_playlist_from_proposal` runs, through `ensure_write_scope()`, never at sign-in. Before any write, the provider checks that the write grant selects the same YouTube channel as the read grant. Missing or declined write consent raises `AuthRequiredError`, and nothing is written.
+
+Google's Desktop flow does not merge scopes into one grant, so each stage is stored as its own refresh token in the OS credential store. `auth_status()` reports the scopes currently granted, and `sign_out()` revokes and deletes both stages. Explicit MCP confirmation (Section 3, step 6) is still required after the write stage.
 
 ### Clock
 
@@ -345,21 +363,49 @@ Because cache hits make no API call, workflow quota pre-checks are computed for 
 
 ### Quota contract
 
-`QuotaManager.cost_of(op, **args) -> QuotaCost` contains the known operation-cost table. Reads use the SRS cost; each `search.list` page consumes one search-call unit; playlist writes use the specified write cost. Before the first provider call in a workflow, the service pre-checks the full known workflow cost. If the pre-check fails, zero provider calls are made. Record cost after each actual API call. Unknown costs fail closed.
+`QuotaManager.cost_of(op, calls=n) -> QuotaCost` contains the known operation-cost table. Reads use the SRS cost; each `search.list` page consumes one search-call unit; playlist writes use the specified write cost. Unknown operations fail closed with `UnknownCostError`.
+
+Quota is enforced at two levels (`docs/adr/quota-and-cache.md`, `docs/api/provider.md`):
+
+1. **Service pre-check.** Each MCP tool runs inside `with quota.tool_scope():`. Before its first provider call, the service calls `quota.check()` for the full known worst-case workflow cost, counting every cache lookup as a miss. If the check fails, zero provider calls are made.
+2. **Per-request reservation.** `LiveProvider` calls `quota.record()` for each HTTP request before sending it. This atomically reserves the cost in the Pacific-day SQLite ledger, so concurrent local workflows share one budget. When Google returns `quotaExceeded`, the provider calls `quota.mark_exhausted(bucket)` before raising `QuotaExceededError`. `tool_scope()` also enforces the two-page `search.list` cap across all provider methods in one tool call.
+
+`FixtureProvider` performs no quota accounting. Quota behaviour is tested by giving services a real `QuotaManager` over a temporary ledger together with the fixture provider, then asserting that `FixtureProvider.calls` is empty after an over-budget pre-check.
 
 ```python
 class QuotaManager:
-    def __init__(self, ledger: QuotaLedger, clock: Clock) -> None: ...
-    def cost_of(self, op: str, **args) -> QuotaCost: ...   # raises UnknownCostError
-    def check(self, cost: QuotaCost) -> None: ...          # raises OverBudgetError
-    def record(self, cost: QuotaCost) -> None: ...
-    def mark_exhausted(self, bucket: Bucket) -> None: ...  # after Google quotaExceeded; until next reset
+    def __init__(self, ledger: QuotaLedger, clock: Clock | None = None, *,
+                 general: int = 10_000, search: int = 100, videos_insert: int = 100) -> None: ...
+    def cost_of(self, op: str, *, calls: int = 1) -> QuotaCost: ...  # raises UnknownCostError
+    def tool_scope(self) -> ContextManager[None]: ...   # one MCP invocation; shared search-page cap
+    def check(self, cost: QuotaCost) -> None: ...       # pre-check only; raises OverBudgetError
+    def record(self, cost: QuotaCost) -> str: ...       # reserve before dispatch; returns the Pacific day
+    def mark_exhausted(self, bucket: Bucket, *, day: str | None = None) -> None: ...
     def status(self) -> QuotaStatus: ...
 ```
 
 `op` names are the YouTube API method names (`videos.list`, `channels.list`, `playlistItems.list`, `playlists.list`, `subscriptions.list`, `videoCategories.list`, `search.list`, `playlists.insert`, `playlistItems.insert`). The daily reset is midnight Pacific Time.
 
-Providers never check quota. `LiveProvider` takes an `on_api_call: Callable[[str], None]` callback at construction and calls it once per real HTTP request with the `op` name; `server.py` wires it to `quota.record(quota.cost_of(op))`. When Google returns `quotaExceeded`, `LiveProvider` calls `on_quota_exceeded(bucket)`, wired to `mark_exhausted`, before raising `QuotaExceededError`. `FixtureProvider` accepts the same callbacks so quota behaviour is testable without the network.
+### Library read limits
+
+`get_library()` reads each source up to a fixed limit, so its worst-case cost is a known constant. That lets FR-03 and FR-04 pre-check the whole workflow (NFR-02.2). The limits are constants in `providers/live.py`:
+
+| Source | Limit | Requests (worst case) | Units |
+| --- | --- | --- | --- |
+| Own channel (`channels.list?mine=true`) | 1 | 1 | 1 |
+| Liked videos: likes playlist (`playlistItems.list`) | 200 items | 4 pages of 50 | 4 |
+| Liked videos: fallback `videos.list?myRating=like` (only if the likes playlist is unavailable) | 200 items | 4 pages of 50 | 4 |
+| Subscriptions (`subscriptions.list`) | 200 | 4 pages of 50 | 4 |
+| Playlists (`playlists.list`) | 20 playlists | 1 page | 1 |
+| Playlist items (`playlistItems.list`) | 50 per playlist | 1 page × 20 playlists | 20 |
+| Video metadata (`videos.list`) | 200 likes + 1,000 playlist items | 24 batches of 50 | 24 |
+| **Total** | | | **58** |
+
+Rules:
+- `LIBRARY_READ_COST = 58` general units. Services pre-check it with `quota.check()` before calling `get_library()`. If the check fails, no provider call is made.
+- Each source stops at its limit, even if more pages exist. If any source stops early, the provider sets `Library.truncated=True`; it never fails because a library is large.
+- The provider still reserves each request before sending it. Because the cost is capped, a pre-check that passed covers the whole read.
+- 58 units is under 1% of the 10,000-unit daily budget. The limits keep FR-03/FR-04 responsive, while still giving FR-04 enough history for trends. Change them only with a reviewed PR that updates this table and the constant together.
 
 ## 3. Service Interfaces
 
@@ -380,7 +426,7 @@ class SimilarityService:
     # channel_ref: UC ID or @handle (already validated)
 
 class RecommendationService:
-    # FR-03; uses SimilarityService.score_video
+    # FR-03; imports the module-level score_video (no SimilarityService dependency)
     def recommend(self, n: int = 10, filters: Filters | None = None) -> list[ScoredVideo]: ...
 
 class AnalysisService:
@@ -437,8 +483,8 @@ Error envelope:
 | Tool                            | Input                                                                  | Success data                                                                     | Service              | `readOnlyHint`  |
 | ------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------- | --------------- |
 | `find_similar_videos`           | `video_ref: str`, `n: int=10` (1..50)                                  | `results: [{video_id,title,channel,duration_s,score,reason}]`                    | Similarity           | Yes             |
-| `find_similar_channels`         | `channel_ref: str`, `n: int=10`                                        | `results: [{channel_id,title,score,reason}]`                                     | Similarity           | Yes             |
-| `recommend_videos`              | `n: int=10`, `filters?: {max_duration_s?, language?}`                  | `results: [{video_id,title,channel,score,reason}]`                               | Recommendation       | Yes             |
+| `find_similar_channels`         | `channel_ref: str`, `n: int=10` (1..50)                                | `results: [{channel_id,title,score,reason}]`                                     | Similarity           | Yes             |
+| `recommend_videos`              | `n: int=10` (1..50), `filters?: {max_duration_s?, language?}`          | `results: [{video_id,title,channel,score,reason}]`                               | Recommendation       | Yes             |
 | `analyse_engagement`            | `periods?: [{start,end}]` (max 2, ISO dates)                           | `report`                                                                         | Analysis             | Yes             |
 | `propose_playlist`              | `topic,total_duration_s,max_video_s,language?,allow_unknown_language?` | `proposal: {proposal_id,videos[],total_duration_s,checks[],unknown_language[],write_cost,expires_at}` | Playlist             | Yes (no writes) |
 | `create_playlist_from_proposal` | `proposal_id: str`                                                     | `playlist_id,url,added[],failed[]`                                               | Playlist             | **No**          |
@@ -475,6 +521,7 @@ class AppError(Exception):
 | `RateLimitedError`      | `rate_limited`            | HTTP 429 after limited retries                              | No                                                  |
 | `ConfirmationError`     | `confirmation_failed`     | Declined/cancelled/unsupported elicitation; no writes       | No                                                  |
 | `ProposalStateError`    | `proposal_invalid`        | Expired/modified/foreign/consumed/cancelled proposal        | No                                                  |
+| `ForbiddenError`        | `forbidden`               | Google 403, or a write attempted by a read-only provider    | No                                                  |
 | `ProviderError`         | `provider_error`          | Other provider/API failure                                  | Depends on specific operation; no unbounded retries |
 
 Google API reason mapping occurs only in `providers/live.py`. Services and MCP tools do not inspect HTTP status codes or Google-specific reason strings.
@@ -495,20 +542,23 @@ Google API reason mapping occurs only in `providers/live.py`. Services and MCP t
 
 | Date       | Decision/change                                                                                                         | Who agreed          | Issue/PR/ADR |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------ |
-| 2026-11-22 | Initial interface draft: frozen dataclasses, Protocol-based provider, envelope tool responses, quota checks in services | Pending team review |              |
-| 2026-11-22 | Align package structure with initial repository setup (`youtube_mcp`, plural `providers`, folder-based models)          | Pending team review |              |
-| 2026-11-22 | Define shared `Filters`, `Period`, and `EngagementReport` model shapes                                                  | Pending team review |              |
-| 2026-11-22 | Keep proposal content immutable and lifecycle state in the proposal store                                               | Pending team review |              |
-| 2026-11-22 | Centralize reusable similarity scoring so FR-01, FR-02, FR-03, and FR-05 do not duplicate algorithms                    | Pending team review |              |
-| 2026-11-22 | SRS alignment: add `errors.py`/`clock.py` to layout; `Library.playlists`; per-source counts and trend buckets in `EngagementReport`; `checks` and `unknown_language` on `PlaylistProposal` | Pending team review | #2 |
-| 2026-11-22 | `AuthStatus` with scopes; `ensure_write_scope()` and `sign_out()` on the provider; write-scope step in `create()` | Pending team review | #3, #14, #17 |
-| 2026-11-22 | `QuotaManager.mark_exhausted()`; providers report real API calls via `on_api_call` / `on_quota_exceeded` callbacks | Pending team review | #18 |
-| 2026-11-22 | 24-hour cache as a `CachingProvider` wrapper; shared injectable `Clock` | Pending team review | #19 |
-| 2026-11-22 | MCP layer normalizes refs; services take clean IDs; `score_video`/`score_channel` are module-level pure functions; deterministic tie-break by ID | Pending team review | #7, #9 |
+| 2026-11-22 | Initial interface draft: frozen dataclasses, Protocol-based provider, envelope tool responses, quota checks in services | All three members |              |
+| 2026-11-22 | Align package structure with initial repository setup (`youtube_mcp`, plural `providers`, folder-based models)          | All three members |              |
+| 2026-11-22 | Define shared `Filters`, `Period`, and `EngagementReport` model shapes                                                  | All three members |              |
+| 2026-11-22 | Keep proposal content immutable and lifecycle state in the proposal store                                               | All three members |              |
+| 2026-11-22 | Centralize reusable similarity scoring so FR-01, FR-02, FR-03, and FR-05 do not duplicate algorithms                    | All three members |              |
+| 2026-11-22 | SRS alignment: add `errors.py`/`clock.py` to layout; `Library.playlists`; per-source counts and trend buckets in `EngagementReport`; `checks` and `unknown_language` on `PlaylistProposal` | All three members | #2 |
+| 2026-11-22 | `AuthStatus` with scopes; `ensure_write_scope()` and `sign_out()` on the provider; write-scope step in `create()` | All three members | #3, #14, #17 |
+| 2026-11-22 | `QuotaManager.mark_exhausted()`; providers report real API calls via `on_api_call` / `on_quota_exceeded` callbacks (superseded by the 2026-11-29 quota row) | All three members | #18 |
+| 2026-11-22 | 24-hour cache as a `CachingProvider` wrapper; shared injectable `Clock` | All three members | #19 |
+| 2026-11-22 | MCP layer normalizes refs; services take clean IDs; `score_video`/`score_channel` are module-level pure functions; deterministic tie-break by ID | All three members | #7, #9 |
+| 2026-11-29 | Stage 1 audit: align quota contract with merged code and ADR (service pre-check plus per-request reservation; replaces the `on_api_call` callback design); three quota buckets; `ForbiddenError` row; mark planned Stage 2 modules; `n` range on all ranking tools; write grant per Desktop OAuth ADR | All three members | PR #26, `docs/adr/quota-and-cache.md`, `docs/adr/desktop-oauth-grants.md` |
+| 2026-11-29 | Architecture finalised. Incremental authorisation in two stages: read (`youtube.readonly`) at sign-in, write (`youtube`) only at playlist creation | All three members | `docs/adr/desktop-oauth-grants.md` |
+| 2026-11-29 | Fixed library read limits (200 likes, 200 subscriptions, 20 playlists × 50 items); `LIBRARY_READ_COST = 58`; `Library.truncated` flag | All three members | `docs/adr/quota-and-cache.md` |
 
 ### Change Process
 
 - Changes to Sections 1–5 require a PR and at least one reviewer.
 - Record each agreed change in the table above.
 - Significant architectural decisions should also have an ADR in `docs/adr/`.
-- This document must be reviewed and agreed upon by all three team members before feature implementation begins.
+- This document was agreed by all three team members on 2026-11-29. Later changes follow the process above.

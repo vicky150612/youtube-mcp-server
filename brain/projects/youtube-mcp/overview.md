@@ -42,7 +42,7 @@ for the draft shared contracts.
 The SRS v1.0 and supporting product/workflow briefs are available locally and
 have been reviewed. The PDFs are excluded from Git by `.gitignore`; use the
 team-approved copies when checking this overview. The architecture/interface
-plan is available as a draft for team agreement.
+plan was agreed by all three members on 2026-11-29.
 
 ## Sources and project references
 

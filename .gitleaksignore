@@ -1,0 +1,10 @@
+# Reviewed gitleaks false positives. Add an entry only after a human has confirmed
+# that the match is not a credential, and explain why. Never ignore a real secret:
+# revoke it, remove it, and load it from an environment variable instead.
+#
+# 2026-11-29: generic-api-key matched ordinary Python in the channel mapper,
+# where the keyword-tuple argument was followed on the same line by the
+# subscriber-count expression. The argument name contains "key", so the rule
+# treated the code that followed as a secret. There is no credential here. The code was restructured in PR #29 so it no longer matches;
+# this entry covers only the original commit already on main.
+251f8c0f28a30141adac854a633d6d6f49758ca8:src/youtube_mcp/providers/live.py:generic-api-key:69

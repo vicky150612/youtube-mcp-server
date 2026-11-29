@@ -211,7 +211,7 @@ scorer.
 - **No FR-03 service or tool.** There is no `RecommendationService`, no
   `services/similarity.py` with `score_video`, and no `recommend_videos` MCP
   tool. `services/` and `mcp/` contain only `__init__.py`.
-- **Library pre-check is too small.** `LiveYouTubeProvider.get_library` (in
+- **Library pre-check is too small.** `LiveProvider.get_library` (in
   `providers/live.py`) pre-checks quota for four `channels.list`-cost calls.
   It then pages every library list without a limit (`_items` with
   `pages=None`) and fetches metadata for every library video. Each request

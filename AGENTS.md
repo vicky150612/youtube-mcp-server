@@ -39,6 +39,7 @@ tests/
   integration/         Component tests using fixtures
   e2e/                 MCP client workflows
   fixtures/            Synthetic test data only
+scripts/               local_check, docs validation, MCP smoke and live smoke
 skills/                One directory per Agent Skill
 brain/                 PARA knowledge base
 docs/
@@ -63,8 +64,11 @@ python -m venv .venv
 ```
 
 Install the project and dev tools with `python -m pip install -e ".[dev]"`.
-Run `python -m pytest -q`, `ruff check .`, and `python scripts/local_check.py`.
-See the README for activation and fixture-mode startup.
+Run `python -m pytest -q`, `ruff check .`, `python scripts/validate_docs.py`,
+and `python scripts/local_check.py`. CI (`.github/workflows/ci.yml`) runs the
+same checks, plus a whitespace check and a gitleaks secret scan, on every PR.
+Ruff's rule set is pinned in `pyproject.toml`; change it only in a reviewed
+PR. See the README for activation and fixture-mode startup.
 
 ## Branching, commits, and pull requests
 

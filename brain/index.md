@@ -46,11 +46,13 @@ archive.
 
 ## Active work
 
-- Complete the setup and architecture/interface agreement as a team.
-- Continue Stage 1 research: nine research notes are recorded; add more only
-  when they support implementation or design, toward the ten-note minimum.
-- Finish the root `AGENTS.md` and repository/CI skeleton requirements; see
-  [[brain/projects/youtube-mcp/stage-1|Stage 1 progress]].
+- The architecture/interface plan was agreed on 2026-11-29; Stage 2 implements
+  it, starting with the library read limits in `providers/live.py`.
+- Stage 1 research: twelve `brain-ingest` research notes are recorded (see
+  [[brain/log]]), which meets the ten-note minimum.
+- Stage 1 status and remaining items: see
+  [[brain/projects/youtube-mcp/stage-1|Stage 1 progress]] and
+  [[docs/stage-reviews/stage-1-review|the Stage 1 review]].
 
 ## Source and relevance
 
