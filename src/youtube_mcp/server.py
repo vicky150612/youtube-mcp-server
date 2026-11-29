@@ -13,6 +13,7 @@ from platformdirs import user_state_path
 from youtube_mcp.auth.oauth import DesktopClient, OAuthManager
 from youtube_mcp.auth.tokens import KeyringTokenStore, ProtectedFileTokenStore
 from youtube_mcp.errors import AppError, ProviderError, UnavailableError
+from youtube_mcp.mcp import schemas
 from youtube_mcp.providers.cached import CachingProvider
 from youtube_mcp.providers.fixture import FixtureProvider
 from youtube_mcp.providers.live import LiveProvider
@@ -74,27 +75,29 @@ def create_server(provider, quota):
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
     def auth_status() -> dict[str, Any]:
         """Report YouTube authorisation state and granted scopes."""
-        try:
-            return {"ok": True, "data": asdict(provider.auth_status()), "summary": "YouTube auth status."}
-        except AppError as error:
-            return {"ok": False, "error": error.as_dict()}
+        return schemas.run_tool(
+            "auth_status", lambda: asdict(provider.auth_status()), "YouTube auth status."
+        )
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
     def get_quota_status() -> dict[str, Any]:
         """Report locally tracked quota and next Pacific reset."""
-        status = quota.status()
-        data = asdict(status)
-        data["resets_at"] = status.resets_at.isoformat()
-        return {"ok": True, "data": data, "summary": "Local quota status."}
+        def action():
+            status = quota.status()
+            data = asdict(status)
+            data["resets_at"] = status.resets_at.isoformat()
+            return data
+
+        return schemas.run_tool("get_quota_status", action, "Local quota status.")
 
     @server.tool(annotations=ToolAnnotations(readOnlyHint=True))
     def get_video_details(video_ref: str) -> dict[str, Any]:
         """Retrieve public details for a video ID, watch URL, short URL or Shorts URL."""
-        try:
-            video = video_details(provider, quota, video_ref)
-            return {"ok": True, "data": asdict(video), "summary": "Public video metadata."}
-        except AppError as error:
-            return {"ok": False, "error": error.as_dict()}
+        return schemas.run_tool(
+            "get_video_details",
+            lambda: asdict(video_details(provider, quota, video_ref)),
+            "Public video metadata.",
+        )
 
     return server
 
