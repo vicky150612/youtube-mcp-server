@@ -1,0 +1,45 @@
+# Current Issue Tracker
+
+Local only, not committed. Listed in `.git/info/exclude`.
+
+## Now working on
+
+| Field   | Value |
+|---|---|
+| Issue   | #3 |
+| Title   | Define YouTubeProvider Protocol |
+| Owner   | Jithamanyu404 |
+| Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
+| Started | 2026-11-29 |
+| Status  | Done locally, not committed |
+| PR      | |
+| Notes   | Signatures were already on main (PR #26). Added docstrings to `providers/base.py` and `tests/unit/test_provider_protocol.py`. |
+
+## Work log
+
+| Date | Start | End | Issue | What I did |
+|---|---|---|---|---|
+| 2026-11-29 | | 17:50 | #3 | Protocol docstrings and conformance tests; all checks pass |
+
+## Issue ownership (as of 2026-11-29)
+
+| Issue | Title | State | Owner |
+|---|---|---|---|
+| [#19](https://github.com/vicky150612/youtube-mcp-server/issues/19) | Implement metadata cache | Open | Jithamanyu404 |
+| [#18](https://github.com/vicky150612/youtube-mcp-server/issues/18) | Implement quota manager | Open | Jithamanyu404 |
+| [#17](https://github.com/vicky150612/youtube-mcp-server/issues/17) | Implement OAuth authentication | Open | Jithamanyu404 |
+| [#16](https://github.com/vicky150612/youtube-mcp-server/issues/16) | Implement YouTube API provider | Open | Jithamanyu404 |
+| [#15](https://github.com/vicky150612/youtube-mcp-server/issues/15) | Integrate MCP tools with services | Open | Shashank Peddi (`vicky150612`) |
+| [#14](https://github.com/vicky150612/youtube-mcp-server/issues/14) | Implement playlist confirmation and creation safety | Open | Shashank Peddi (`vicky150612`) |
+| [#13](https://github.com/vicky150612/youtube-mcp-server/issues/13) | Implement playlist proposal generation (FR-05) | Open | Shashank Peddi (`vicky150612`) |
+| [#12](https://github.com/vicky150612/youtube-mcp-server/issues/12) | Implement engagement analysis (FR-04) | Open | Shashank Peddi (`vicky150612`) |
+| [#11](https://github.com/vicky150612/youtube-mcp-server/issues/11) | Implement recommendation service (FR-03) | Open | Saketh Kumar Reddy Chagari (`ChadDadChag`) |
+| [#10](https://github.com/vicky150612/youtube-mcp-server/issues/10) | Implement channel similarity (FR-02) | Open | Saketh Kumar Reddy Chagari (`ChadDadChag`) |
+| [#9](https://github.com/vicky150612/youtube-mcp-server/issues/9) | Implement video similarity (FR-01) | Open | Saketh Kumar Reddy Chagari (`ChadDadChag`) |
+| [#8](https://github.com/vicky150612/youtube-mcp-server/issues/8) | Create basic MCP server skeleton | Open | Shashank Peddi (`vicky150612`) |
+| [#7](https://github.com/vicky150612/youtube-mcp-server/issues/7) | Implement common input validation | Open | Shashank Peddi (`vicky150612`) |
+| [#6](https://github.com/vicky150612/youtube-mcp-server/issues/6) | Set up pytest and test structure | Open | Jithamanyu404 |
+| [#5](https://github.com/vicky150612/youtube-mcp-server/issues/5) | Implement FixtureProvider | Open | Jithamanyu404 |
+| [#4](https://github.com/vicky150612/youtube-mcp-server/issues/4) | Implement common application errors | Open | Jithamanyu404 |
+| [#3](https://github.com/vicky150612/youtube-mcp-server/issues/3) | Define YouTubeProvider Protocol | Open | Jithamanyu404 |
+| [#2](https://github.com/vicky150612/youtube-mcp-server/issues/2) | Implement common data models | Closed | Unassigned |
