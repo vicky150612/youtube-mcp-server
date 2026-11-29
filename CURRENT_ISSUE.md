@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #19 |
-| Title   | Implement metadata cache |
-| Owner   | Jithamanyu404 |
+| Issue   | #9 |
+| Title   | Implement video similarity (FR-01) |
+| Owner   | Saketh Kumar Reddy Chagari (`ChadDadChag`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | `cache/` and `providers/cached.py` were already on main (PR #26). Added `tests/unit/test_cache.py` (24 h TTL, LRU, hits make no call and cost no quota, library/auth/search/writes never cached, failures not cached). |
+| Notes   | New `services/similarity.py` (shared `score_video`, tokens, weighted Jaccard, `rank`, `SimilarityService.similar_videos`). FixtureProvider search now matches any query word. Tests: `tests/unit/test_similarity_scoring.py`, `tests/integration/test_similar_videos.py`. |
 
 ## Work log
 
@@ -29,6 +29,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:18 | #17 | OAuth flow tests; all checks pass |
 | 2026-11-29 | | 18:19 | #18 | Quota manager unit tests; all checks pass |
 | 2026-11-29 | | 18:21 | #19 | Cache unit tests; all checks pass |
+| 2026-11-29 | | 18:28 | #9 | FR-01 scoring + similar videos service, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
