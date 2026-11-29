@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #12 |
-| Title   | Implement engagement analysis (FR-04) |
+| Issue   | #13 |
+| Title   | Implement playlist proposal generation (FR-05) |
 | Owner   | Shashank Peddi (`vicky150612`) |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | New `services/analysis.py` (`AnalysisService.analyse`, pure `build_report`, duration bucket constants, definition text). Tests: `tests/unit/test_analysis.py`, `tests/integration/test_engagement_analysis.py`. |
+| Notes   | New `services/playlist.py` (`PlaylistService.propose`, `ProposalStore`, `proposal_digest`). Tests: `tests/unit/test_playlist_selection.py`, `tests/integration/test_playlist_proposals.py`. |
 
 ## Work log
 
@@ -33,6 +33,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:30 | #10 | FR-02 channel scoring + similar channels service, tests; all checks pass |
 | 2026-11-29 | | 18:34 | #11 | FR-03 recommendation service, tests; all checks pass |
 | 2026-11-29 | | 18:40 | #12 | FR-04 engagement analysis service, tests; all checks pass |
+| 2026-11-29 | | 18:43 | #13 | FR-05 proposal generation + store, tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
