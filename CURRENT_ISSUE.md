@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #5 |
-| Title   | Implement FixtureProvider |
+| Issue   | #16 |
+| Title   | Implement YouTube API provider |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | Provider methods/call log were already on main. Added error-config checks + `set_error`, fixed raising AppError classes, ISO `duration` support, starter fixtures in `tests/fixtures/provider.json`, `tests/unit/test_fixture_provider.py`. |
+| Notes   | `providers/live.py` was already on main (PR #26, uses httpx against the official REST API, not google-api-python-client). Added `tests/unit/test_live_mapping.py` (mapping, error table, retries, malformed responses, API boundary). |
 
 ## Work log
 
@@ -25,6 +25,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:01 | #7 | Validation module, server refactor, tests; all checks pass |
 | 2026-11-29 | | 18:05 | #8 | Envelope helpers, internal_error handling, MCP client tests; all checks pass |
 | 2026-11-29 | | 18:09 | #5 | FixtureProvider errors, starter fixtures, tests; all checks pass |
+| 2026-11-29 | | 18:16 | #16 | Live provider mapping/error tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
