@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #4 |
-| Title   | Implement common application errors |
+| Issue   | #6 |
+| Title   | Set up pytest and test structure |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | Classes were already on main (PR #26). Added docstrings, `__all__` and clearer default actions to `errors.py`, plus `tests/unit/test_errors.py`. |
+| Notes   | pyproject/pytest config and README setup were already on main. Added layer markers, `tests/conftest.py` (fixture_provider, fake_clock, fixtures_dir), `tests/unit/test_smoke.py`, README test notes. |
 
 ## Work log
 
@@ -21,6 +21,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 |---|---|---|---|---|
 | 2026-11-29 | | 17:50 | #3 | Protocol docstrings and conformance tests; all checks pass |
 | 2026-11-29 | | 17:55 | #4 | Error docstrings, default actions, unit tests; all checks pass |
+| 2026-11-29 | | 17:58 | #6 | Markers, conftest fixtures, smoke test, README; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 

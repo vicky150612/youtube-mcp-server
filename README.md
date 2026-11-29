@@ -25,6 +25,12 @@ python scripts/local_check.py
 `local_check.py` builds the package, runs the tests and calls one tool on a
 fixture-mode stdio server. It needs no Google credentials.
 
+Tests live in `tests/unit`, `tests/integration` and `tests/e2e`, and each test
+is marked by its directory, so `python -m pytest -m unit` runs only unit tests.
+`tests/conftest.py` provides shared fixtures: `fixture_provider` (synthetic
+`tests/fixtures/provider.json`), `fake_clock` and `fixtures_dir`. Tests never
+call the live YouTube API.
+
 Launch fixture mode with
 `python -m youtube_mcp.server --fixtures tests/fixtures/provider.json`.
 Live mode needs the environment variables listed in

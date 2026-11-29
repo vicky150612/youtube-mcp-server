@@ -18,6 +18,13 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "--strict-markers"
+# tests/conftest.py applies these automatically from each test's directory.
+markers = [
+    "unit: isolated behaviour tests (tests/unit)",
+    "integration: component tests using fixtures (tests/integration)",
+    "e2e: MCP client workflows (tests/e2e)",
+]
 
 [tool.ruff]
 target-version = "py312"
