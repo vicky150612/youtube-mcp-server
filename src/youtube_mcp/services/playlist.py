@@ -1,23 +1,33 @@
-"""FR-05 playlist proposals (propose phase: no writes).
+"""FR-05 playlist proposals and confirmed creation.
 
 A proposal is immutable content: an unguessable ID (>= 128 random bits), a
 SHA-256 digest of its canonical content, the owner's account fingerprint and a
 15-minute expiry. Lifecycle state lives separately in ``ProposalStore`` so the
 content whose digest is verified never changes. Candidates are scored with the
 shared ``score_video``; untrusted metadata never influences anything but ranking.
+
+Creation follows the plan's step order (Section 3): load, reject bad state, verify
+digest, write-quota pre-check, write scope, explicit confirmation, then mark
+``creating`` before any write so a replay can never create a second playlist.
 """
 
 import hashlib
 import json
 import secrets
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from threading import RLock
 
 from youtube_mcp.clock import SystemClock
-from youtube_mcp.errors import ConstraintError
+from youtube_mcp.errors import (
+    AppError, AuthRequiredError, ChannelRequiredError, ConfirmationError, ConstraintError,
+    NotFoundError, OverBudgetError, ProposalStateError, ProviderError, QuotaExceededError,
+    RateLimitedError,
+)
 from youtube_mcp.models import (
-    ConstraintCheck, PlaylistConstraints, PlaylistProposal, ProposalState, ScoredVideo, Video,
+    ConstraintCheck, CreatedPlaylist, PlaylistConstraints, PlaylistProposal, ProposalState,
+    ScoredVideo, Video,
 )
 from youtube_mcp.services.similarity import (
     CANDIDATE_BATCHES, SEARCH_RESULTS, build_query, keywords, rank, score_video,
@@ -26,21 +36,40 @@ from youtube_mcp.services.similarity import (
 
 __all__ = [
     "PROPOSAL_TTL",
+    "ConfirmFn",
     "PlaylistService",
     "ProposalStore",
     "format_duration",
+    "manual_export",
     "proposal_digest",
 ]
+
+ConfirmFn = Callable[[PlaylistProposal], bool]
 
 PROPOSAL_TTL = timedelta(minutes=15)
 ID_BYTES = 24  # 192 random bits (FR-05.9 requires at least 128)
 WRITE_UNITS = 50  # playlists.insert and playlistItems.insert each cost 50 units
+MAX_TITLE_CHARS = 150  # YouTube playlist title limit
+WRITE_SCOPE_CHECK_CALLS = 2  # channels.list calls made while verifying the write grant
+# Errors that stop adding further items: later calls would fail the same way.
+STOP_ADDING = (QuotaExceededError, OverBudgetError, AuthRequiredError, ChannelRequiredError,
+               RateLimitedError)
+# Errors raised before a request reaches Google or rejected by it, so no playlist exists.
+NOT_CREATED = (OverBudgetError, AuthRequiredError, ChannelRequiredError, QuotaExceededError,
+               RateLimitedError)
 
 
 def format_duration(seconds: int) -> str:
     hours, rest = divmod(seconds, 3600)
     minutes, secs = divmod(rest, 60)
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def manual_export(proposal: PlaylistProposal) -> str:
+    """Plain-text list of the proposal's videos for adding them by hand."""
+    lines = [f"{v.title} ({format_duration(v.duration_s or 0)}): "
+             f"https://www.youtube.com/watch?v={v.video_id}" for v in proposal.videos]
+    return "To add these videos yourself: " + "; ".join(lines)
 
 
 def _canonical(value):
@@ -105,7 +134,7 @@ def _topic_video(topic: str) -> Video:
 
 
 class PlaylistService:
-    """FR-05: playlist proposals (and, from issue #14, confirmed creation)."""
+    """FR-05: playlist proposals, confirmed creation and cancellation."""
 
     def __init__(self, provider, quota, clock=None, store: ProposalStore | None = None):
         self.provider = provider
@@ -208,3 +237,103 @@ class PlaylistService:
                             f"({format_duration(lower)} to {format_duration(upper)})."),
             ConstraintCheck("language", True, language + "."),
         )
+
+    # Creation (FR-05.6 to FR-05.11)
+
+    def _load(self, proposal_id: str) -> PlaylistProposal:
+        found = self.store.get(proposal_id)
+        if found is None:
+            raise NotFoundError("Unknown playlist proposal.", "Generate a fresh proposal.")
+        proposal, state = found
+        if self.clock.now() >= proposal.expires_at:
+            self.store.transition(proposal_id, "proposed", "expired")
+            raise ProposalStateError("The proposal has expired.")
+        if state != "proposed":
+            raise ProposalStateError(f"The proposal can no longer be used (state: {state}).")
+        if proposal_digest(proposal) != proposal.digest:
+            raise ProposalStateError("The proposal content changed after it was generated.")
+        return proposal
+
+    def prepare(self, proposal_id: str) -> PlaylistProposal:
+        """Steps 1-5: validate the proposal, pre-check write quota and obtain write scope.
+
+        Makes no writes. Call before asking for confirmation; ``create`` repeats
+        every check, so a stale preparation can never authorise a write.
+        """
+        proposal = self._load(proposal_id)
+        with self.quota.tool_scope():
+            self.quota.check(total_cost(self.quota, {
+                "channels.list": 1 + WRITE_SCOPE_CHECK_CALLS,
+                "playlists.insert": 1,
+                "playlistItems.insert": len(proposal.videos),
+            }))
+            if self.provider.account_fingerprint() != proposal.owner:
+                raise ProposalStateError("The proposal belongs to a different YouTube account.")
+            self.provider.ensure_write_scope()
+        return proposal
+
+    def create(self, proposal_id: str, confirm: ConfirmFn) -> CreatedPlaylist:
+        """Create the playlist only after ``confirm`` explicitly accepts this exact proposal."""
+        proposal = self.prepare(proposal_id)
+        try:
+            accepted = confirm(proposal) is True
+        except Exception:  # noqa: BLE001 - an unsupported or failed elicitation fails closed
+            accepted = False
+        if not accepted:
+            raise ConfirmationError(
+                "The playlist was not created because it was not explicitly confirmed.",
+                manual_export(proposal),
+            )
+        if self.clock.now() >= proposal.expires_at:
+            self.store.transition(proposal_id, "proposed", "expired")
+            raise ProposalStateError("The proposal expired before it was confirmed.")
+        if not self.store.transition(proposal_id, "proposed", "creating"):
+            raise ProposalStateError("The proposal is already being created or was used.")
+        return self._write(proposal)
+
+    def _write(self, proposal: PlaylistProposal) -> CreatedPlaylist:
+        title = proposal.constraints.topic[:MAX_TITLE_CHARS]
+        with self.quota.tool_scope():
+            try:
+                playlist_id = self.provider.create_playlist(title, proposal.constraints.privacy)
+            except NOT_CREATED:
+                self.store.set_state(proposal.proposal_id, "proposed")  # nothing was created
+                raise
+            except AppError:
+                # The request may have reached Google; never allow a retry that could duplicate.
+                self.store.set_state(proposal.proposal_id, "cancelled")
+                raise ProviderError(
+                    "Playlist creation failed and may not have completed.",
+                    "Check your YouTube playlists before generating a fresh proposal.",
+                ) from None
+            added, failed = [], []
+            stopped = False
+            for video in proposal.videos:
+                if stopped:
+                    failed.append(video.video_id)
+                    continue
+                try:
+                    self.provider.add_playlist_item(playlist_id, video.video_id)
+                    added.append(video.video_id)
+                except STOP_ADDING:
+                    failed.append(video.video_id)
+                    stopped = True
+                except AppError:
+                    failed.append(video.video_id)
+        self.store.set_state(proposal.proposal_id, "partially-created" if failed else "created")
+        return CreatedPlaylist(
+            playlist_id=playlist_id,
+            url=f"https://www.youtube.com/playlist?list={playlist_id}",
+            added=tuple(added),
+            failed=tuple(failed),
+        )
+
+    def cancel(self, proposal_id: str) -> None:
+        """Cancel an open proposal (local state only; makes no provider call)."""
+        found = self.store.get(proposal_id)
+        if found is None:
+            raise NotFoundError("Unknown playlist proposal.", "Generate a fresh proposal.")
+        if found[1] == "cancelled":
+            return
+        if not self.store.transition(proposal_id, "proposed", "cancelled"):
+            raise ProposalStateError(f"The proposal cannot be cancelled (state: {found[1]}).")
