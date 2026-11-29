@@ -42,6 +42,7 @@ archive.
 - [[brain/resources/algorithms/metadata-similarity-scoring|Metadata-based similarity scoring (FR-01, FR-02)]]
 - [[brain/resources/youtube-api/similarity-metadata-fields|YouTube metadata fields for similarity (FR-01, FR-02)]]
 - [[brain/resources/algorithms/content-based-recommendation|Content-based recommendation (FR-03)]]
+- [[brain/projects/youtube-mcp/similarity-research-ai-session|Similarity research AI session]]
 
 ## Active work
 
