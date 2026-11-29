@@ -1,0 +1,210 @@
+"""FR-05 playlist proposals (propose phase: no writes).
+
+A proposal is immutable content: an unguessable ID (>= 128 random bits), a
+SHA-256 digest of its canonical content, the owner's account fingerprint and a
+15-minute expiry. Lifecycle state lives separately in ``ProposalStore`` so the
+content whose digest is verified never changes. Candidates are scored with the
+shared ``score_video``; untrusted metadata never influences anything but ranking.
+"""
+
+import hashlib
+import json
+import secrets
+from dataclasses import asdict, replace
+from datetime import datetime, timedelta
+from threading import RLock
+
+from youtube_mcp.clock import SystemClock
+from youtube_mcp.errors import ConstraintError
+from youtube_mcp.models import (
+    ConstraintCheck, PlaylistConstraints, PlaylistProposal, ProposalState, ScoredVideo, Video,
+)
+from youtube_mcp.services.similarity import (
+    CANDIDATE_BATCHES, SEARCH_RESULTS, build_query, keywords, rank, score_video,
+    search_candidates, tokens, total_cost,
+)
+
+__all__ = [
+    "PROPOSAL_TTL",
+    "PlaylistService",
+    "ProposalStore",
+    "format_duration",
+    "proposal_digest",
+]
+
+PROPOSAL_TTL = timedelta(minutes=15)
+ID_BYTES = 24  # 192 random bits (FR-05.9 requires at least 128)
+WRITE_UNITS = 50  # playlists.insert and playlistItems.insert each cost 50 units
+
+
+def format_duration(seconds: int) -> str:
+    hours, rest = divmod(seconds, 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def _canonical(value):
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {k: _canonical(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_canonical(v) for v in value]
+    return value
+
+
+def proposal_digest(proposal: PlaylistProposal) -> str:
+    """SHA-256 of every field except proposal_id, digest and expires_at (sorted-key UTF-8 JSON)."""
+    content = asdict(proposal)
+    for field in ("proposal_id", "digest", "expires_at"):
+        content.pop(field)
+    data = json.dumps(_canonical(content), sort_keys=True, ensure_ascii=False,
+                      separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+class ProposalStore:
+    """In-memory proposals and their lifecycle state (never persisted)."""
+
+    def __init__(self):
+        self._proposals: dict[str, PlaylistProposal] = {}
+        self._states: dict[str, ProposalState] = {}
+        self._lock = RLock()
+
+    def add(self, proposal: PlaylistProposal) -> None:
+        """Store a new proposal; the owner's earlier open proposals become ``superseded``."""
+        with self._lock:
+            for key, existing in self._proposals.items():
+                if existing.owner == proposal.owner and self._states[key] == "proposed":
+                    self._states[key] = "superseded"
+            self._proposals[proposal.proposal_id] = proposal
+            self._states[proposal.proposal_id] = "proposed"
+
+    def get(self, proposal_id: str) -> tuple[PlaylistProposal, ProposalState] | None:
+        with self._lock:
+            if proposal_id not in self._proposals:
+                return None
+            return self._proposals[proposal_id], self._states[proposal_id]
+
+    def transition(self, proposal_id: str, expected: ProposalState, new: ProposalState) -> bool:
+        """Atomically move ``expected`` -> ``new``; False if the state was different."""
+        with self._lock:
+            if self._states.get(proposal_id) != expected:
+                return False
+            self._states[proposal_id] = new
+            return True
+
+    def set_state(self, proposal_id: str, new: ProposalState) -> None:
+        with self._lock:
+            self._states[proposal_id] = new
+
+
+def _topic_video(topic: str) -> Video:
+    # The topic is compared against title, description and tags of each candidate.
+    return Video("", topic, "", tags=(topic,), description=topic)
+
+
+class PlaylistService:
+    """FR-05: playlist proposals (and, from issue #14, confirmed creation)."""
+
+    def __init__(self, provider, quota, clock=None, store: ProposalStore | None = None):
+        self.provider = provider
+        self.quota = quota
+        self.clock = clock or SystemClock()
+        self.store = store if store is not None else ProposalStore()
+
+    def propose(self, constraints: PlaylistConstraints) -> PlaylistProposal:
+        """Select videos that satisfy ``constraints`` and store an immutable proposal.
+
+        Makes no writes. Raises ``ConstraintError`` when the constraints cannot be met.
+        """
+        c = constraints
+        if not 0 <= c.tolerance < 1:
+            raise ConstraintError("The duration tolerance must be between 0 and 1.")
+        if c.max_video_s > c.total_duration_s:
+            raise ConstraintError("The maximum video length cannot exceed the total duration.")
+        with self.quota.tool_scope():
+            self.quota.check(total_cost(self.quota, {
+                "channels.list": 1, "videos.list": CANDIDATE_BATCHES, "search.list": 2,
+            }))
+            owner = self.provider.account_fingerprint()
+            terms = keywords(tokens(c.topic), 6) or tokens(c.topic)
+            ids = search_candidates(
+                lambda q, pages: self.provider.search_videos(
+                    q, max_results=SEARCH_RESULTS, pages=pages),
+                [build_query(terms)], set(),
+            )
+            candidates = self.provider.get_videos(ids) if ids else []
+        selected, unknown = self._select(c, candidates)
+        total = sum(v.duration_s for v in selected)
+        proposal = PlaylistProposal(
+            proposal_id=secrets.token_urlsafe(ID_BYTES),
+            digest="",
+            owner=owner,
+            constraints=c,
+            videos=tuple(selected),
+            total_duration_s=total,
+            checks=self._checks(c, selected, unknown, total),
+            unknown_language=tuple(unknown),
+            write_cost=WRITE_UNITS * (1 + len(selected)),
+            expires_at=self.clock.now() + PROPOSAL_TTL,
+        )
+        proposal = replace(proposal, digest=proposal_digest(proposal))
+        self.store.add(proposal)
+        return proposal
+
+    @staticmethod
+    def _eligible(c: PlaylistConstraints, video: Video) -> bool:
+        if not video.available or video.duration_s is None or video.duration_s <= 0:
+            return False  # unknown or unparseable duration cannot satisfy duration constraints
+        if video.duration_s > c.max_video_s:
+            return False
+        if video.language is None:
+            return c.allow_unknown_language
+        return c.language is None or video.language == c.language
+
+    def _select(self, c: PlaylistConstraints, candidates: list[Video]):
+        topic = _topic_video(c.topic)
+        unique = {v.video_id: v for v in candidates if self._eligible(c, v)}
+        ranked = rank([ScoredVideo(v, *score_video(topic, v)) for v in unique.values()],
+                      lambda s: s.video.video_id)
+        lower = c.total_duration_s * (1 - c.tolerance)
+        upper = c.total_duration_s * (1 + c.tolerance)
+        selected, total = [], 0
+        for item in ranked:
+            if total >= c.total_duration_s:
+                break
+            if total + item.video.duration_s <= upper:
+                selected.append(item.video)
+                total += item.video.duration_s
+        if total < lower:
+            raise ConstraintError(
+                f"Only {format_duration(total)} of suitable videos were found for this topic; "
+                f"the target is {format_duration(c.total_duration_s)} (within 10%).",
+                "Broaden the topic, lower the total duration, raise the maximum video length, "
+                "or allow unknown-language videos.",
+            )
+        unknown = [v.video_id for v in selected if v.language is None]
+        return selected, unknown
+
+    @staticmethod
+    def _checks(c, selected, unknown, total) -> tuple[ConstraintCheck, ...]:
+        longest = max(v.duration_s for v in selected)
+        lower = round(c.total_duration_s * (1 - c.tolerance))
+        upper = round(c.total_duration_s * (1 + c.tolerance))
+        if c.language:
+            language = f"{len(selected) - len(unknown)} of {len(selected)} videos are in '{c.language}'"
+        else:
+            language = "No language requested"
+        language += (f"; {len(unknown)} unknown-language video(s) included because you allowed "
+                     "them and flagged" if unknown else "; unknown-language videos excluded")
+        return (
+            ConstraintCheck("max_video_length", longest <= c.max_video_s,
+                            f"Longest video {format_duration(longest)}; limit "
+                            f"{format_duration(c.max_video_s)}."),
+            ConstraintCheck("total_within_tolerance", lower <= total <= upper,
+                            f"Total {format_duration(total)}; target "
+                            f"{format_duration(c.total_duration_s)} "
+                            f"({format_duration(lower)} to {format_duration(upper)})."),
+            ConstraintCheck("language", True, language + "."),
+        )
