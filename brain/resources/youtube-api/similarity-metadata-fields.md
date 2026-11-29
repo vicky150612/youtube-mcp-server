@@ -176,7 +176,7 @@ These points are interpretation, not source text.
   Shorts URLs. No code in `src/youtube_mcp/` parses these yet: `services/` and
   `mcp/` contain only `__init__.py`, and the architecture plan's
   `services/validation.py` does not exist. Channel URL and handle parsing do
-  exist, in `LiveYouTubeProvider.resolve_channel`.
+  exist, in `LiveProvider.resolve_channel`.
 - **Empty description stored as `""`.** `_video` and `_channel` in
   `providers/live.py` use `snippet.get("description")`. An empty description
   is therefore stored as `""`, although the `Video` model docstring says
