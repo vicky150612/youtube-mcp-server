@@ -51,6 +51,26 @@ def test_video_batching_and_partial_fields():
     assert quota.status().general_remaining == 9998
 
 
+def test_channel_mapping_keeps_hidden_subscriber_count_unknown():
+    # Regression for the PR #29 gitleaks false positive: refactoring the mapping must keep
+    # hidden statistics unknown (None), not zero, and keep visible counts and keywords.
+    def response(request):
+        return httpx.Response(200, json={"items": [
+            {"id": "UC" + "A" * 22, "snippet": {"title": "Hidden"},
+             "statistics": {"hiddenSubscriberCount": True, "subscriberCount": "0",
+                            "videoCount": "7"},
+             "brandingSettings": {"channel": {"keywords": 'databases "query planning"'}}},
+            {"id": "UC" + "B" * 22, "snippet": {"title": "Visible"},
+             "statistics": {"hiddenSubscriberCount": False, "subscriberCount": "1200"}},
+        ]})
+
+    provider, _ = live(response)
+    hidden, visible = provider.get_channels(["UC" + "A" * 22, "UC" + "B" * 22])
+    assert hidden.subscriber_count is None and hidden.video_count == 7
+    assert hidden.keywords == ("databases", "query planning")
+    assert visible.subscriber_count == 1200 and visible.video_count is None
+
+
 def test_workflow_budget_precheck_issues_zero_http_requests():
     provider, _ = live(lambda _: pytest.fail("Unexpected HTTP call"), limits={"general": 1})
     with pytest.raises(OverBudgetError):
