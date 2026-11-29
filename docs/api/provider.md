@@ -22,8 +22,10 @@ must use `quota.cost_of` and `quota.check` for the full known worst-case
 workflow cost, including cache misses. Include the playlist insert and
 all item inserts before elicitation. A preflight is a check. The actual
 reservation is per dispatch and allows concurrent local workflows to
-share the ledger. Unknown library pagination is checked per page and
-budget exhaustion returns an error without a partial snapshot.
+share the ledger. Library reads are capped per source; pre-check the fixed
+worst case `LIBRARY_READ_COST = 58` before `get_library()` (see "Library
+read limits" in the architecture plan). A capped read sets
+`Library.truncated`.
 
 The playlist service owns proposal validation, owner and lifecycle checks,
 explicit elicitation, replay protection, and partial failure reporting.
