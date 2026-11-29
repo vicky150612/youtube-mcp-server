@@ -21,6 +21,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
+from functools import lru_cache
 from urllib.parse import unquote, urlsplit
 
 from youtube_mcp.errors import InsufficientDataError, NotFoundError, UnavailableError
@@ -30,11 +31,14 @@ __all__ = [
     "CHANNEL_WEIGHTS",
     "VIDEO_WEIGHTS",
     "SimilarityService",
+    "build_query",
     "keywords",
     "rank",
     "score_channel",
     "score_video",
+    "search_candidates",
     "tokens",
+    "tokens_of",
     "total_cost",
     "weighted_jaccard",
 ]
@@ -65,15 +69,18 @@ _STOPWORDS = frozenset(
 )
 
 
+@lru_cache(maxsize=8192)
+def _normalised(text: str) -> tuple[str, ...]:
+    return tuple(_TOKEN.findall(unicodedata.normalize("NFKC", text).lower()))
+
+
 def tokens(text: str | None) -> list[str]:
     """Normalise ``text`` to tokens: NFKC, lowercase, split on non-alphanumerics."""
-    if not text:
-        return []
-    return _TOKEN.findall(unicodedata.normalize("NFKC", text).lower())
+    return list(_normalised(text)) if text else []
 
 
-def _tokens_of(values: Iterable[str | None]) -> list[str]:
-    return [token for value in values for token in tokens(value)]
+def tokens_of(values: Iterable[str | None]) -> list[str]:
+    return [token for value in values if value for token in _normalised(value)]
 
 
 def weighted_jaccard(a: Counter, b: Counter) -> float:
@@ -135,7 +142,7 @@ def score_video(source: Video, candidate: Video) -> tuple[float, str]:
     features = {
         "title": _text_feature(tokens(source.title), tokens(candidate.title)),
         "description": _text_feature(tokens(source.description), tokens(candidate.description)),
-        "tags": _text_feature(_tokens_of(source.tags), _tokens_of(candidate.tags)),
+        "tags": _text_feature(tokens_of(source.tags), tokens_of(candidate.tags)),
         "category": _exact_feature(source.category_id, candidate.category_id),
         "channel": _exact_feature(source.channel_id or None, candidate.channel_id or None),
     }
@@ -147,18 +154,18 @@ def _topic_tokens(topics: Iterable[str]) -> list[str]:
     for topic in topics:
         segment = urlsplit(topic).path.rsplit("/", 1)[-1] if "://" in topic else topic
         names.append(unquote(segment).replace("_", " "))
-    return _tokens_of(names)
+    return tokens_of(names)
 
 
 def _upload_tokens(channel: Channel) -> list[str]:
-    return _tokens_of(text for video in channel.recent_uploads for text in (video.title, *video.tags))
+    return tokens_of(text for video in channel.recent_uploads for text in (video.title, *video.tags))
 
 
 def _channel_profile(channel: Channel) -> dict[str, list[str]]:
     return {
         "title": tokens(channel.title),
         "description": tokens(channel.description),
-        "keywords": _tokens_of(channel.keywords),
+        "keywords": tokens_of(channel.keywords),
         "topics": _topic_tokens(channel.topics),
         "recent_uploads": _upload_tokens(channel),
     }
@@ -186,11 +193,11 @@ def total_cost(quota, ops: dict[str, int]) -> QuotaCost:
     )
 
 
-def _query(terms: list[str]) -> str:
+def build_query(terms: list[str]) -> str:
     return " ".join(terms[:MAX_QUERY_TERMS])[:MAX_QUERY_CHARS].strip()
 
 
-def _search(search, queries: list[str], exclude: set[str]) -> list[str]:
+def search_candidates(search, queries: list[str], exclude: set[str]) -> list[str]:
     """Run up to two search pages in total and return unique candidate IDs in order."""
     queries = list(dict.fromkeys(q for q in queries if q))[:2]
     found = []
@@ -222,11 +229,11 @@ class SimilarityService:
             if source is None or not source.available:
                 raise UnavailableError("The source video is private, deleted, or unavailable.")
             title_terms = keywords(tokens(source.title), 4)
-            tag_terms = keywords(_tokens_of(source.tags), 2)
-            queries = [_query(title_terms + tag_terms)]
+            tag_terms = keywords(tokens_of(source.tags), 2)
+            queries = [build_query(title_terms + tag_terms)]
             if source.channel_title:
-                queries.append(_query(tokens(source.channel_title) + title_terms[:2]))
-            ids = _search(
+                queries.append(build_query(tokens(source.channel_title) + title_terms[:2]))
+            ids = search_candidates(
                 lambda q, pages: self.provider.search_videos(
                     q, max_results=SEARCH_RESULTS, pages=pages),
                 queries, {video_id},
@@ -272,8 +279,8 @@ class SimilarityService:
                     "Try a channel with a description, keywords, topics or uploads.",
                 )
             topic_terms = keywords(profile["keywords"] + profile["topics"] + profile["description"], 4)
-            queries = [_query(profile["title"]), _query(topic_terms)]
-            ids = _search(
+            queries = [build_query(profile["title"]), build_query(topic_terms)]
+            ids = search_candidates(
                 lambda q, pages: self.provider.search_channels(q, max_results=SEARCH_RESULTS),
                 queries, {channel_id},
             )
