@@ -6,14 +6,14 @@ Local only, not committed. Listed in `.git/info/exclude`.
 
 | Field   | Value |
 |---|---|
-| Issue   | #17 |
-| Title   | Implement OAuth authentication |
+| Issue   | #18 |
+| Title   | Implement quota manager |
 | Owner   | Jithamanyu404 |
 | Branch  | docs/chad-stage1-research-notes (uncommitted; no git changes made) |
 | Started | 2026-11-29 |
 | Status  | Done locally, not committed |
 | PR      | |
-| Notes   | `auth/` was already on main (PR #26). Added `tests/unit/test_oauth_flow.py` (PKCE S256, loopback + state check, incremental scopes, refresh-only storage, invalid_grant deletion, sign-out revoke, no token logging). |
+| Notes   | `quota/` was already on main (PR #26). Added `tests/unit/test_quota_manager.py` (cost table, check vs record, over budget, Pacific/DST reset, exhaustion, search cap, concurrency, persistence). |
 
 ## Work log
 
@@ -27,6 +27,7 @@ Local only, not committed. Listed in `.git/info/exclude`.
 | 2026-11-29 | | 18:09 | #5 | FixtureProvider errors, starter fixtures, tests; all checks pass |
 | 2026-11-29 | | 18:16 | #16 | Live provider mapping/error tests; all checks pass |
 | 2026-11-29 | | 18:18 | #17 | OAuth flow tests; all checks pass |
+| 2026-11-29 | | 18:19 | #18 | Quota manager unit tests; all checks pass |
 
 ## Issue ownership (as of 2026-11-29)
 
