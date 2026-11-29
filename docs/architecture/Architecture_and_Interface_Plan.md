@@ -1,9 +1,9 @@
 # Architecture and Interface Agreement
 
-**Status:** Agreed by all three team members (2026-11-29)  
-**Source:** SRS v1.0  
-**Language:** Python 3.12  
-**Models:** Frozen dataclasses  
+**Status:** Agreed by all three team members (2026-11-29)\
+**Source:** SRS v1.0\
+**Language:** Python 3.12\
+**Models:** Frozen dataclasses\
 **Interfaces:** `typing.Protocol`
 
 This document defines the shared interfaces and architectural decisions that all three team members must follow. The SRS is the source of truth; changes to this agreement must be reviewed and recorded.
