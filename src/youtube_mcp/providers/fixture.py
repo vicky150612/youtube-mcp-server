@@ -1,5 +1,6 @@
 """Deterministic provider backed by synthetic JSON or an injected dataset."""
 import json
+import re
 
 from youtube_mcp.auth.oauth import READ_SCOPE, WRITE_SCOPE
 from youtube_mcp.errors import AppError, AuthRequiredError, NotFoundError, ValidationError
@@ -96,8 +97,17 @@ class FixtureProvider:
         self._call(method, query, max_results, pages)
         matches = self.data.get(method, {}).get(query)
         if matches is None:
-            matches = [getattr(value, key) for value in values
-                       if query.casefold() in value.title.casefold()]
+            # Simulate keyword search: rank by how many query words appear in the title,
+            # tags or keywords; ties keep fixture order.
+            words = set(re.findall(r"\w+", query.casefold()))
+            hits = []
+            for index, value in enumerate(values):
+                text = " ".join([value.title, *getattr(value, "tags", ()),
+                                 *getattr(value, "keywords", ())]).casefold()
+                count = len(words & set(re.findall(r"\w+", text)))
+                if count:
+                    hits.append((-count, index, getattr(value, key)))
+            matches = [item[2] for item in sorted(hits)]
         return list(dict.fromkeys(matches))[:max_results * pages]
 
     def search_videos(self, query, *, max_results=25, pages=1):
