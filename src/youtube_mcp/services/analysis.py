@@ -155,7 +155,7 @@ def build_report(library: Library, periods: Sequence[Period] = (),
     categories = categories or {}
     summaries = tuple(
         _summary([i for i in items if _in_period(i, p)], p, categories) for p in periods)
-    truncated = getattr(library, "truncated", False)
+    truncated = library.truncated
     definition = DEFINITION + (" Some sources stopped at their read limit, so counts are a "
                                "lower bound." if truncated else "")
     return EngagementReport(

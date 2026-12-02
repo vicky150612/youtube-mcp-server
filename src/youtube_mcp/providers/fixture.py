@@ -152,6 +152,7 @@ class FixtureProvider:
             tuple(UserPlaylist(**row) for row in library.get("playlists", [])),
             tuple(PlaylistItem(row["playlist_id"], self.videos[row["video_id"]],
                                _date(row.get("added_at"))) for row in library.get("playlist_items", [])),
+            truncated=bool(library.get("truncated", False)),
         )
 
     def account_fingerprint(self):
