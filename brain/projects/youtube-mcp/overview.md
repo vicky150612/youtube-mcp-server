@@ -42,7 +42,10 @@ for the draft shared contracts.
 The SRS v1.0 and supporting product/workflow briefs are available locally and
 have been reviewed. The PDFs are excluded from Git by `.gitignore`; use the
 team-approved copies when checking this overview. The architecture/interface
-plan was agreed by all three members on 2026-11-29.
+plan was agreed by all three members on 2026-11-29. All five FRs are
+implemented as MCP tools (PRs #42-#48). Stage 2 (design) is tracked in
+[[brain/projects/youtube-mcp/stage-2]], and the design with UML diagrams is in
+[[docs/architecture/System_Design|the system design]].
 
 ## Sources and project references
 
@@ -53,5 +56,7 @@ plan was agreed by all three members on 2026-11-29.
 - Related pull requests: [#20](https://github.com/vicky150612/youtube-mcp-server/pull/20)
   (architecture/interface plan) and [#21](https://github.com/vicky150612/youtube-mcp-server/pull/21)
   (common data models).
-- No related issue number is recorded yet.
-- [[brain/projects/youtube-mcp/stage-1|Stage 1 progress]]
+- Implementation issues: #2-#19 (closed). Requirement-level links are in
+  `docs/traceability.md`.
+- [[brain/archive/stage-1|Stage 1 progress]] (archived)
+- [[brain/projects/youtube-mcp/stage-2|Stage 2 progress]]

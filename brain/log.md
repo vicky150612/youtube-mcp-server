@@ -25,7 +25,7 @@ relevant requirement, issue, or pull request references.
 - **2026-11-28 - brain-ingest (SK-01):** Summarised official Google sources on
   the API endpoints, quota, Desktop consent, Testing-mode expiry, and
   caching. Added five notes listed in [[brain/index#YouTube provider research]].
-  Related issues: #3 and #16 through #19. Review PR pending.
+  Related issues: #3 and #16 through #19. Merged in PR #26.
 
 - **2026-11-29 - brain-ingest (SK-01):** Summarised the SRS v1.0 similarity
   rules (CON-03, §4 ranking rules, FR-01.4/01.6, FR-02.3, NFR-10, §6.3), the
@@ -35,7 +35,7 @@ relevant requirement, issue, or pull request references.
   section text the user supplied. Added
   [[brain/resources/algorithms/metadata-similarity-scoring]].
   Requirements: FR-01, FR-02, CON-03, NFR-10. Related issues: #9, #10.
-  Review PR pending.
+  Merged in PR #27.
 
 - **2026-11-29 - brain-ingest (SK-01):** Mapped FR-01/FR-02 similarity
   features to YouTube API fields and their missing or hidden cases. Sources:
@@ -45,7 +45,7 @@ relevant requirement, issue, or pull request references.
   review of the provider code. Added
   [[brain/resources/youtube-api/similarity-metadata-fields]].
   Requirements: FR-01, FR-02, NFR-06.2. Related issues: #9, #10.
-  Review PR pending.
+  Merged in PR #27.
 
 - **2026-11-29 - brain-ingest (SK-01):** Summarised content-based filtering
   for FR-03. Sources: saved copies (accessed 2026-11-29) of the Google ML
@@ -53,7 +53,39 @@ relevant requirement, issue, or pull request references.
   §4 intro, FR-03.1-03.5, NFR-10, BR-02, §6.3 Retention); the architecture
   plan; and a read-only review of the provider code. Added
   [[brain/resources/algorithms/content-based-recommendation]].
-  Requirements: FR-03, BR-02, NFR-10. Related issue: #11. Review PR pending.
+  Requirements: FR-03, BR-02, NFR-10. Related issue: #11. Merged in PR #27.
+
+- **2026-12-02 - brain-refine (SK-02):** Evaluation on the seeded vault
+  `tests/fixtures/brain_refine_eval/seeded/`: merged the duplicate quota note,
+  repaired one broken link, filed one unfiled note, and added missing metadata.
+  `brain_audit.py` went from 2 errors and 7 warnings to 0 and 0. Results are in
+  `docs/testing/README.md`.
+
+- **2026-12-02 - brain-refine (SK-02):** Real vault run. Before: 0 errors and
+  0 warnings, but the content was stale. Moved `projects/youtube-mcp/stage-1.md`
+  to [[brain/archive/stage-1]] with a pointer to its successor and relinked its
+  three inbound links. Added [[brain/projects/youtube-mcp/stage-2]],
+  [[brain/projects/youtube-mcp/stage-2-ai-session]] and
+  [[brain/areas/engineering/review-and-branching]] (first `areas/` note).
+  Corrected the stale "Review PR pending" entries above to the verified PRs
+  #26 and #27, and updated [[brain/resources/README]] and
+  [[brain/projects/youtube-mcp/overview]]. Restructured [[brain/index]] with
+  design, areas, skills and archive sections. After: 0 errors, 0 warnings.
+  Requirements: SK-02, SB-01, SB-02.
+
+- **2026-12-02 - brain-query (SK-03):** Q1 "How long do OAuth refresh tokens
+  last in Testing mode and what must the server do?" was fully answered from
+  [[brain/resources/youtube-api/oauth-testing-expiry]]. Q2 "Which MCP client
+  will be used for the Stage 4 demo?" is not in the vault (OD-02 is open);
+  reported as such.
+
+- **2026-12-02 - brain-query (SK-03):** Drafted `docs/adr/0005-similarity-scoring.md`
+  from [[brain/resources/algorithms/metadata-similarity-scoring]],
+  [[brain/resources/youtube-api/similarity-metadata-fields]] and
+  [[brain/projects/youtube-mcp/similarity-research-ai-session]]. ADRs
+  0004 and 0006-0011 were drafted the same way, each citing at least one
+  distilled note. All are Proposed, pending team review. Requirements: SE-03,
+  SB-03.
 
 ## Source and relevance
 

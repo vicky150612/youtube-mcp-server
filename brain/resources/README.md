@@ -30,4 +30,5 @@ Store reusable research here; put project-specific plans and status in
    [[brain/index|the Second Brain index]] when they are important to active work.
 
 This convention keeps external research traceable and connected to project
-decisions. No research notes have been added yet.
+decisions. The current research notes are listed in
+[[brain/index|the Second Brain index]].
