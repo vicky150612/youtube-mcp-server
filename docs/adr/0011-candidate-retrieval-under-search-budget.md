@@ -1,8 +1,8 @@
 # ADR-0011: Candidate retrieval within the search budget
 
-- **Status:** Proposed (records the limits merged in PR #42 to #46; resolves OD-09; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** NFR-02.1, NFR-02.2, FR-01, FR-02, FR-03, FR-05, OD-09
 - **Issues/PRs:** #9 to #13; PR #42 to #46
 

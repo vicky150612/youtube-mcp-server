@@ -1,10 +1,10 @@
 # ADR-0009: Expose MCP tools only (no resources or prompts) for now
 
-- **Status:** Proposed (needs a team decision before Stage 3)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** NFR-09, FR-01 to FR-05, SK-05
-- **Issues/PRs:** none yet; open an issue when the team decides
+- **Issues/PRs:** #8, #15; PR #35, #48, #49
 
 ## Context
 
@@ -29,16 +29,16 @@ delivered as `skills/` folders ([[brain/resources/agent-skills/agent-skills-form
 
 ## Decision
 
-Proposed: Option 1 for Stage 2. Agent Skills ship in `skills/`. Before Stage 3
-the team either accepts this ADR or adopts Option 2 with two read-only
-resources: quota status and proposal by ID. Neither resource needs YouTube
-calls.
+Option 1. The server exposes MCP tools only; Agent Skills ship in `skills/`.
+This matches the current implementation, avoids duplicating tool results, and
+keeps every feature on a single validated and quota-checked path. No MCP
+resources or prompts are added.
 
 ## Consequences
 
 - No feature depends on resource support in the client.
-- If an assessor reads "resources" strictly, Option 2 is a small, low-risk
-  addition: two handlers over existing services, plus tests.
+- If an approved requirement later mandates MCP resources, revisit this
+  decision; the current project surface remains tools-only.
 
 ## Sources
 

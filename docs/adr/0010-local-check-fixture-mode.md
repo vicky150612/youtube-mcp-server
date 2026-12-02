@@ -1,8 +1,8 @@
 # ADR-0010: local-check runs the server in fixture mode
 
-- **Status:** Proposed (resolves the local-check part of OD-08; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** SK-04, OD-08, NFR-02, NFR-05.1, TQ-05
 - **Issues/PRs:** none yet
 

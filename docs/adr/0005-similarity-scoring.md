@@ -1,8 +1,8 @@
 # ADR-0005: Weighted Jaccard similarity with fixed feature weights
 
-- **Status:** Proposed (records the method merged in PR #42 and #43; resolves OD-07; needs team acceptance)
-- **Date:** 2026-12-02 (drafted with the `brain-query` skill)
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** FR-01, FR-02, FR-03, FR-05, NFR-10, OD-07, AC-01.3, AC-01.6
 - **Issues/PRs:** #9, #10, #11; PR #42, #43, #44
 

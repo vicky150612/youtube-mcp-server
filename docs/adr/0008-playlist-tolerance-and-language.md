@@ -1,8 +1,8 @@
 # ADR-0008: Playlist duration tolerance and unknown-language handling
 
-- **Status:** Proposed (records the defaults merged in PR #46; resolves OD-06; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** FR-05, AC-05.1, AC-05.2, AC-05.6, OD-06, FR-03
 - **Issues/PRs:** #13; PR #46
 

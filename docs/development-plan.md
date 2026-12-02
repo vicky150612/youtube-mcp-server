@@ -34,14 +34,15 @@ In summary:
 
 | Stage | Deliverables (SDLC 7) | Status |
 | --- | --- | --- |
-| 1 Requirements | SRS, PARA vault with index and log, at least 10 `brain-ingest` notes, AGENTS.md, repo and CI skeleton | Done (see `docs/stage-reviews/stage-1-review.md`); tag `v0.1.0` not yet created |
-| 2 Design | Architecture and design docs, diagrams, `brain-refine`, `brain-query`, first `local-check` | In review on `stage-2-design` |
+| 1 Requirements | SRS, PARA vault with index and log, at least 10 `brain-ingest` notes, AGENTS.md, repo and CI skeleton | Done (see `docs/stage-reviews/stage-1-review.md`); tag `v0.1.0` created |
+| 2 Design | Architecture and design docs, diagrams, `brain-refine`, `brain-query`, first `local-check` | Done (merged in PR #49; ADRs 0004-0011 accepted 2026-12-02) |
 | 3 Testing and CI | CI plan and results, `video-to-playlist` with test results, defect log with regression tests, review note | Planned |
 | 4 Review | Live demo of FRs in a client, product skill end to end, `local-check` and `brain-query` live, a requirement walked from note to ADR, code and test, final tag | Planned |
 
 ## Stage 2 task breakdown
 
-Open one GitHub issue per row before the PRs are reviewed, and link it from
+Stage 2 was merged in PR #49. Per repository-owner direction, individual
+Stage 2 issues were deleted; link the merged PR directly from
 [traceability.md](traceability.md).
 
 | Task | Output | Requirement | Suggested owner |
@@ -55,8 +56,8 @@ Open one GitHub issue per row before the PRs are reviewed, and link it from
 | `local-check` five-step report and FAIL test | `skills/local-check/`, `scripts/local_check.py` | SK-04 | Jithamanyu |
 | Development plan, traceability, tool API reference, testing docs, changelog | `docs/` | SE-04, SE-05, SE-07, TQ-07 | All |
 | Brain refine run, Stage 2 note, AI-session note, Stage 2 review | `brain/`, `docs/stage-reviews/stage-2-review.md` | SB-01, SB-02, AIP-03 | All |
-| Decide ADR-0009 (MCP resources) | accepted ADR or two read-only resources | NFR-09 | All |
-| Tag `v0.1.0` (Stage 1) and `v0.2.0` (Stage 2) after merge | Git tags | Release rule | Repository owner |
+| Decide ADR-0009 (MCP resources) | Accepted ADR-0009: tools-only | NFR-09 | All |
+| Tag `v0.1.0` (Stage 1) and `v0.2.0` (Stage 2) after merge | Git tags v0.1.0 and v0.2.0 | Release rule | Repository owner |
 
 ## Stage 3 task breakdown (planned)
 
