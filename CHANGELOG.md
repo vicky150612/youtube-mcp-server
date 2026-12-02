@@ -4,7 +4,7 @@ All notable changes, grouped by stage. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are Git
 tags on `main` at the end of each stage.
 
-## [Unreleased] - Stage 2 (Design), planned tag `v0.2.0`
+## [0.2.0] - Stage 2 (Design)
 
 ### Added
 - `docs/architecture/System_Design.md`: system design with context, layer,
@@ -30,7 +30,7 @@ tags on `main` at the end of each stage.
 - The Interface Plan now matches the Stage 2 code.
 - `brain/projects/youtube-mcp/stage-1.md` moved to `brain/archive/`.
 
-## [0.1.0] - Stage 1 (Requirements), tag not yet created
+## [0.1.0] - Stage 1 (Requirements)
 
 ### Added
 - SRS v1.0 (kept out of Git by team decision), `AGENTS.md`, the PARA Brain

@@ -1,8 +1,8 @@
 # ADR-0007: Engagement means distinct library items per source
 
-- **Status:** Proposed (records the definition merged in PR #45; resolves the open part of OD-05; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** FR-04, AC-04.1 to AC-04.4, FR-03, OD-05, NFR-10
 - **Issues/PRs:** #12; PR #45
 

@@ -1,8 +1,8 @@
 # ADR-0004: Playlist writes need MCP elicitation bound to the proposal
 
-- **Status:** Proposed (records the design merged in PR #47 and #48; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** FR-05, AC-05.3, AC-05.4, NFR-04.2, SK-05
 - **Issues/PRs:** #13, #14, #15; PR #46, #47, #48
 

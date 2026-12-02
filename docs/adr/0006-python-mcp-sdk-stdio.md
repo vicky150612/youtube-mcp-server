@@ -1,8 +1,8 @@
 # ADR-0006: Python 3.12, the official MCP Python SDK and stdio transport
 
-- **Status:** Proposed (records the stack used since PR #1 and #26; resolves OD-01; needs team acceptance)
-- **Date:** 2026-12-02
-- **Deciders:** to be confirmed in review
+- **Status:** Accepted
+- **Date:** 2026-12-02 (proposed), 2026-12-02 (accepted)
+- **Deciders:** Vicky (vicky150612)
 - **Requirements:** NFR-09, OD-01, NFR-08, SK-04
 - **Issues/PRs:** #8; PR #1, #26, #35
 

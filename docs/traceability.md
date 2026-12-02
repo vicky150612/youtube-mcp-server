@@ -6,9 +6,8 @@ code, tests, skill or notes. Last updated 2026-12-02 (Stage 2).
 
 Issues and PRs are in
 [vicky150612/youtube-mcp-server](https://github.com/vicky150612/youtube-mcp-server).
-"Stage 2 PR" means the pending Stage 2 deliverables branch (`stage-2-design`);
-issues for those deliverables still need to be opened (see
-[development-plan.md](development-plan.md)).
+Stage 2 deliverables were merged in PR #49. Per repository-owner direction,
+individual Stage 2 issues were deleted; `-` means no issue was retained.
 
 ## Functional requirements
 
@@ -17,7 +16,7 @@ issues for those deliverables still need to be opened (see
 | FR-01 Similar videos | #7, #9 | #34, #42, #48 | `tests/unit/test_similarity_scoring.py`, `test_validation.py`, `tests/integration/test_similar_videos.py`, `tests/e2e/test_workflows.py::test_fr01_find_similar_videos` | video-to-playlist (Stage 3) | [[brain/resources/algorithms/metadata-similarity-scoring]], [[brain/resources/youtube-api/similarity-metadata-fields]]; ADR-0005, ADR-0011 |
 | FR-02 Similar channels | #10 | #43, #48 | `tests/unit/test_channel_scoring.py`, `tests/integration/test_similar_channels.py`, `test_workflows.py::test_fr02_find_similar_channels` | - | [[brain/resources/algorithms/metadata-similarity-scoring]]; ADR-0005 |
 | FR-03 Recommendations | #11 | #44, #48 | `tests/unit/test_recommendation.py`, `tests/integration/test_recommendations.py`, `test_workflows.py::test_fr03_recommend_videos_with_filters` | - | [[brain/resources/algorithms/content-based-recommendation]]; ADR-0003, ADR-0005 |
-| FR-04 Engagement analysis | #12 | #45, #48, Stage 2 PR (library limits) | `tests/unit/test_analysis.py`, `tests/integration/test_engagement_analysis.py`, `tests/integration/test_live_library.py`, `test_workflows.py::test_fr04_analyse_engagement_with_two_periods` | - | [[brain/projects/youtube-mcp/engagement-analysis-data]]; ADR-0007, ADR-0003 |
+| FR-04 Engagement analysis | #12 | #45, #48, #49 (library limits) | `tests/unit/test_analysis.py`, `tests/integration/test_engagement_analysis.py`, `tests/integration/test_live_library.py`, `test_workflows.py::test_fr04_analyse_engagement_with_two_periods` | - | [[brain/projects/youtube-mcp/engagement-analysis-data]]; ADR-0007, ADR-0003 |
 | FR-05 Playlist creation | #13, #14, #15 | #46, #47, #48 | `tests/unit/test_playlist_selection.py`, `tests/integration/test_playlist_proposals.py`, `test_playlist_creation.py`, `test_workflows.py::test_fr05_*` (accept, decline, no elicitation, replay, cancel) | video-to-playlist (Stage 3) | [[brain/projects/youtube-mcp/playlist-confirmation-safety]], [[brain/resources/mcp/mcp-tools-and-elicitation]]; ADR-0004, ADR-0008 |
 
 ## Non-functional requirements
@@ -25,7 +24,7 @@ issues for those deliverables still need to be opened (see
 | Req | Issues | PRs | Tests | Skill | Brain notes / ADRs |
 | --- | --- | --- | --- | --- | --- |
 | NFR-01 Official API only | #16 | #26, #38 | `tests/unit/test_live_mapping.py` (only `googleapis.com/youtube/v3`); dependency review | - | [[brain/resources/youtube-api/api-methods]]; ADR-0001 |
-| NFR-02 Quota and caching | #18, #19 | #26, #40, #41, Stage 2 PR | `tests/unit/test_quota_manager.py`, `test_cache.py`, `tests/integration/test_live_library.py::test_library_pre_check_rejects_before_any_request` | local-check (no quota) | [[brain/resources/youtube-api/quota-buckets]], [[brain/resources/youtube-api/api-retention]]; ADR-0003, ADR-0011 |
+| NFR-02 Quota and caching | #18, #19 | #26, #40, #41, #49 | `tests/unit/test_quota_manager.py`, `test_cache.py`, `tests/integration/test_live_library.py::test_library_pre_check_rejects_before_any_request` | local-check (no quota) | [[brain/resources/youtube-api/quota-buckets]], [[brain/resources/youtube-api/api-retention]]; ADR-0003, ADR-0011 |
 | NFR-03 OAuth, re-authorisation | #17 | #26, #39 | `tests/unit/test_oauth.py`, `test_oauth_flow.py`, `test_workflows.py::test_unauthorised_user_gets_auth_required` | - | [[brain/resources/youtube-api/desktop-oauth]], [[brain/resources/youtube-api/oauth-testing-expiry]]; ADR-0002 |
 | NFR-04 Validation, prompt injection | #7, #14 | #34, #47 | `tests/unit/test_validation.py`, `test_workflows.py::test_invalid_input_returns_error_envelope_without_provider_calls`, injection titles in `tests/fixtures/provider.json` used by `test_playlist_creation.py` | video-to-playlist (Stage 3) | [[brain/projects/youtube-mcp/playlist-confirmation-safety]]; ADR-0004 |
 | NFR-05 Secrets, personal data | - | #26 | CI gitleaks scan; synthetic fixtures only | - | [[brain/areas/engineering/review-and-branching]] |
@@ -34,16 +33,16 @@ issues for those deliverables still need to be opened (see
 | NFR-08 Deterministic CI, live separation | #6 | #26, #33 | `.github/workflows/ci.yml` (offline), `.github/workflows/live.yml` (weekly, capped) | local-check | ADR-0010 |
 | NFR-09 MCP compatibility | #8, #15 | #35, #48 | `tests/e2e/test_workflows.py::test_lists_all_ten_tools_with_read_only_hints`, `tests/e2e/test_server.py` | local-check | [[brain/resources/mcp/mcp-tools-and-elicitation]]; ADR-0006, ADR-0009 |
 | NFR-10 Deterministic computation | #9, #12 | #42, #45 | `tests/unit/test_similarity_scoring.py`, `test_analysis.py`, `tests/unit/test_brain_search.py::test_ranking_is_deterministic` | - | [[brain/resources/algorithms/metadata-similarity-scoring]]; ADR-0005 |
-| NFR-11 Documentation | - | Stage 2 PR | `scripts/validate_docs.py` in CI | - | [docs/api/tools.md](api/tools.md), [docs/api/provider.md](api/provider.md), [System_Design.md](architecture/System_Design.md) |
+| NFR-11 Documentation | - | #49 | `scripts/validate_docs.py` in CI | - | [docs/api/tools.md](api/tools.md), [docs/api/provider.md](api/provider.md), [System_Design.md](architecture/System_Design.md) |
 
 ## Skill requirements
 
 | Req | Issues | PRs | Tests / evaluation | Skill file | Brain notes |
 | --- | --- | --- | --- | --- | --- |
 | SK-01 brain-ingest | - | #24, #25, #27, #30 | Stage 1 evaluation in [docs/testing/README.md](testing/README.md) | `skills/brain-ingest/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/log]] |
-| SK-02 brain-refine | Stage 2 (to open) | Stage 2 PR | `tests/unit/test_brain_audit.py`; seeded vault `tests/fixtures/brain_refine_eval/`; evaluation 2026-12-02 | `skills/brain-refine/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/resources/README]] |
-| SK-03 brain-query | Stage 2 (to open) | Stage 2 PR | `tests/unit/test_brain_search.py`; evaluation 2026-12-02 (ADR-0005 draft) | `skills/brain-query/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/index]] |
-| SK-04 local-check | Stage 2 (to open) | #26, Stage 2 PR | `tests/unit/test_local_check.py`, `tests/integration/test_local_check_server.py`; evaluation 2026-12-02 | `skills/local-check/SKILL.md` | [[brain/resources/youtube-api/quota-buckets]], [[brain/areas/engineering/review-and-branching]]; ADR-0010 |
+| SK-02 brain-refine | - | #49 | `tests/unit/test_brain_audit.py`; seeded vault `tests/fixtures/brain_refine_eval/`; evaluation 2026-12-02 | `skills/brain-refine/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/resources/README]] |
+| SK-03 brain-query | - | #49 | `tests/unit/test_brain_search.py`; evaluation 2026-12-02 (ADR-0005 draft) | `skills/brain-query/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/index]] |
+| SK-04 local-check | - | #26, #49 | `tests/unit/test_local_check.py`, `tests/integration/test_local_check_server.py`; evaluation 2026-12-02 | `skills/local-check/SKILL.md` | [[brain/resources/youtube-api/quota-buckets]], [[brain/areas/engineering/review-and-branching]]; ADR-0010 |
 | SK-05 video-to-playlist | Stage 3 | - | Stage 3 | - | [[brain/projects/youtube-mcp/playlist-confirmation-safety]] |
 
 ## Testing requirements

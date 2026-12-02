@@ -10,14 +10,14 @@ an ADR; supersede it with a new one.
 | [0001](0001-provider-boundary.md) | Provider boundary for all YouTube access | Accepted 2026-11-29 | SE-06, NFR-07 |
 | [0002](0002-desktop-oauth-grants.md) | Two-stage Desktop OAuth grants | Accepted 2026-11-29 | NFR-03 |
 | [0003](0003-quota-and-cache.md) | Quota ledger, pre-checks, metadata cache, library limits | Accepted 2026-11-29 | NFR-02, TQ-06 |
-| [0004](0004-elicitation-bound-confirmation.md) | Playlist writes need elicitation bound to the proposal | Proposed | FR-05, NFR-04.2 |
-| [0005](0005-similarity-scoring.md) | Weighted Jaccard with fixed feature weights | Proposed | FR-01, FR-02, OD-07 |
-| [0006](0006-python-mcp-sdk-stdio.md) | Python 3.12, official MCP SDK, stdio | Proposed | NFR-09, OD-01 |
-| [0007](0007-engagement-definition.md) | Engagement = distinct library items per source | Proposed | FR-04, OD-05 |
-| [0008](0008-playlist-tolerance-and-language.md) | ±10% duration tolerance; unknown language opt-in | Proposed | FR-05, OD-06 |
-| [0009](0009-mcp-tools-only-surface.md) | Tools only, no MCP resources yet | Proposed (decision needed) | NFR-09 |
-| [0010](0010-local-check-fixture-mode.md) | local-check runs in fixture mode | Proposed | SK-04, OD-08 |
-| [0011](0011-candidate-retrieval-under-search-budget.md) | Two search pages per tool call | Proposed | NFR-02, OD-09 |
+| [0004](0004-elicitation-bound-confirmation.md) | Playlist writes need elicitation bound to the proposal | Accepted 2026-12-02 | FR-05, NFR-04.2 |
+| [0005](0005-similarity-scoring.md) | Weighted Jaccard with fixed feature weights | Accepted 2026-12-02 | FR-01, FR-02, OD-07 |
+| [0006](0006-python-mcp-sdk-stdio.md) | Python 3.12, official MCP SDK, stdio | Accepted 2026-12-02 | NFR-09, OD-01 |
+| [0007](0007-engagement-definition.md) | Engagement = distinct library items per source | Accepted 2026-12-02 | FR-04, OD-05 |
+| [0008](0008-playlist-tolerance-and-language.md) | ±10% duration tolerance; unknown language opt-in | Accepted 2026-12-02 | FR-05, OD-06 |
+| [0009](0009-mcp-tools-only-surface.md) | Tools only, no MCP resources | Accepted 2026-12-02 | NFR-09 |
+| [0010](0010-local-check-fixture-mode.md) | local-check runs in fixture mode | Accepted 2026-12-02 | SK-04, OD-08 |
+| [0011](0011-candidate-retrieval-under-search-budget.md) | Two search pages per tool call | Accepted 2026-12-02 | NFR-02, OD-09 |
 
 Open decisions not yet covered: OD-02 (demo MCP client) and OD-04 (video
 summary source for `video-to-playlist`), both needed for Stage 3 and 4.
