@@ -15,10 +15,26 @@ archive.
 ## Project notes
 
 - [[brain/projects/youtube-mcp/overview|Project overview]]
-- [[brain/projects/youtube-mcp/stage-1|Stage 1 deliverables and progress]]
+- [[brain/projects/youtube-mcp/stage-2|Stage 2 deliverables and progress]] (current)
 - [[brain/projects/youtube-mcp/playlist-confirmation-safety|Playlist confirmation safety]]
 - [[brain/projects/youtube-mcp/engagement-analysis-data|Engagement analysis data]]
+- [[brain/projects/youtube-mcp/stage-2-ai-session|Stage 2 deliverables AI session]]
+
+## Design and decisions
+
+- [[docs/architecture/System_Design|System design and UML diagrams]]
 - [[docs/architecture/Architecture_and_Interface_Plan|Architecture and interface plan]]
+- ADR index: `docs/adr/README.md` (ADR-0001 to ADR-0011)
+- Traceability: `docs/traceability.md`; plan: `docs/development-plan.md`
+
+## Areas
+
+- [[brain/areas/engineering/review-and-branching|Branching, review and release practice]]
+
+## Skills
+
+`skills/brain-ingest`, `skills/brain-refine`, `skills/brain-query` and
+`skills/local-check`. Their evaluations are in `docs/testing/README.md`.
 
 ## Resources and activity
 
@@ -46,13 +62,17 @@ archive.
 
 ## Active work
 
-- The architecture/interface plan was agreed on 2026-11-29; Stage 2 implements
-  it, starting with the library read limits in `providers/live.py`.
-- Stage 1 research: twelve `brain-ingest` research notes are recorded (see
-  [[brain/log]]), which meets the ten-note minimum.
-- Stage 1 status and remaining items: see
-  [[brain/projects/youtube-mcp/stage-1|Stage 1 progress]] and
-  [[docs/stage-reviews/stage-1-review|the Stage 1 review]].
+- Stage 2 (design) is on the `stage-2-design` branch, awaiting review; see
+  [[brain/projects/youtube-mcp/stage-2|Stage 2 progress]] and
+  [[docs/stage-reviews/stage-2-review|the Stage 2 review]].
+- Stage 3 next: the `video-to-playlist` skill, the CI plan and results, and
+  the defect log (see `docs/development-plan.md`).
+
+## Archive
+
+- [[brain/archive/stage-1|Stage 1 deliverables and progress]] and
+  [[docs/stage-reviews/stage-1-review|the Stage 1 review]]: twelve
+  `brain-ingest` research notes, which meets the ten-note minimum.
 
 ## Source and relevance
 

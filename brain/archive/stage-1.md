@@ -14,6 +14,9 @@ issues: []
 
 # Stage 1 deliverables and progress
 
+> Archived 2026-12-02 by `brain-refine`: Stage 1 is complete. Current work is
+> tracked in [[brain/projects/youtube-mcp/stage-2]].
+
 ## Stage 1 acceptance criteria
 
 The approved Stage 1 deliverables in `SDLC_and_Workflow.pdf` §7 are:

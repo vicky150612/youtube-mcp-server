@@ -48,3 +48,4 @@ class Library:
     subscriptions: tuple[Subscription, ...]
     playlists: tuple[UserPlaylist, ...]
     playlist_items: tuple[PlaylistItem, ...]  # items of the playlists above
+    truncated: bool = False  # True if any source stopped at its read limit (plan Section 2)

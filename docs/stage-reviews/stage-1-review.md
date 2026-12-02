@@ -35,7 +35,7 @@ before merge.
      smoke script in CI is the regression check for this.
 3. **The architecture plan contradicted the merged code and ADRs (major).**
    - The plan said "Providers never check quota" and described `on_api_call`
-     callbacks. The merged code and `docs/adr/quota-and-cache.md` instead use a
+     callbacks. The merged code and `docs/adr/0003-quota-and-cache.md` instead use a
      service pre-check plus a per-request reservation in `LiveProvider`.
    - The plan's quota models had two buckets; the code has three, matching SRS
      CON-02.
@@ -88,7 +88,7 @@ Resolved by team decision on 2026-11-29:
   three ADRs are accepted.
 - **Desktop OAuth design.** The team adopted incremental authorisation in two
   stages: read at sign-in, write only at playlist creation
-  (`docs/adr/desktop-oauth-grants.md`).
+  (`docs/adr/0002-desktop-oauth-grants.md`).
 - **Library pre-check.** Fixed per-source read limits make the worst case
   `LIBRARY_READ_COST = 58` units ("Library read limits" in the plan).
 

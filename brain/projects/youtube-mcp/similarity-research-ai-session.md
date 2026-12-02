@@ -44,4 +44,4 @@ stored as "" instead of None, Channel.recent_uploads never filled, the
 library quota pre-check not covering the full read, and "Unavailable video"
 placeholders that the FR-03 profile must skip.
 
-[[brain/projects/youtube-mcp/stage-1]]
+[[brain/archive/stage-1]]

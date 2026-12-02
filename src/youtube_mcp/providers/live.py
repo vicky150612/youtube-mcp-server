@@ -15,8 +15,9 @@ from youtube_mcp.errors import (
 )
 from youtube_mcp.models import (
     AuthStatus, Channel, Library, LikedVideo, PlaylistItem, Subscription, UserPlaylist,
-    Video, parse_iso8601_duration,
+    QuotaCost, Video, parse_iso8601_duration,
 )
+from youtube_mcp.providers.base import LIBRARY_READ_COST
 
 API = "https://www.googleapis.com/youtube/v3/"
 VIDEO_FIELDS = (
@@ -29,6 +30,12 @@ CHANNEL_FIELDS = (
     "contentDetails(relatedPlaylists/uploads),brandingSettings(channel/keywords)"
 )
 ITEM_FIELDS = "snippet(publishedAt,resourceId/videoId)"
+# Library read limits (plan Section 2). Together they cap get_library() at
+# LIBRARY_READ_COST general units; change them only with that constant and the table.
+LIKES_LIMIT = 200
+SUBSCRIPTIONS_LIMIT = 200
+PLAYLISTS_LIMIT = 20
+PLAYLIST_ITEMS_LIMIT = 50
 CHANNEL_ID = re.compile(r"UC[A-Za-z0-9_-]{22}")
 
 
@@ -166,7 +173,8 @@ class LiveProvider:
             raise ProviderError("YouTube returned an invalid response.")
         return data
 
-    def _items(self, op, *, part, fields, auth=None, pages=None, **params):
+    def _items(self, op, *, part, fields, auth=None, pages=None, state=None, **params):
+        """Yield items page by page; ``state["more"]`` is set when ``pages`` cut off more."""
         count = 0
         seen = set()
         while True:
@@ -177,6 +185,8 @@ class LiveProvider:
             count += 1
             page = data.get("nextPageToken")
             if not page or (pages is not None and count >= pages):
+                if state is not None:
+                    state["more"] = bool(page)
                 return
             if page in seen:
                 raise ProviderError("YouTube returned a repeated page token.")
@@ -281,42 +291,57 @@ class LiveProvider:
     def account_fingerprint(self):
         return sha256(("youtube-channel:" + self._mine()["id"]).encode()).hexdigest()
 
-    def _playlist_entries(self, playlist_id):
-        rows = self._items("playlistItems.list", part="snippet", fields=ITEM_FIELDS, auth="read",
-                           playlistId=playlist_id, maxResults=50)
+    def _capped(self, op, limit, state, **kwargs):
+        """Read at most ``limit`` items in pages of 50; flag ``state`` if more existed."""
+        page_size = min(limit, 50)
+        pages = (limit + page_size - 1) // page_size
+        page_state = {}
+        rows = list(self._items(op, pages=pages, state=page_state, maxResults=page_size,
+                                **kwargs))
+        if page_state.get("more") or len(rows) > limit:
+            state["truncated"] = True
+        return rows[:limit]
+
+    def _playlist_entries(self, playlist_id, limit, state):
+        rows = self._capped("playlistItems.list", limit, state, part="snippet",
+                            fields=ITEM_FIELDS, auth="read", playlistId=playlist_id)
         return [(row["snippet"]["resourceId"]["videoId"], _date(row["snippet"].get("publishedAt")))
                 for row in rows]
 
     def get_library(self):
-        self.quota.check(self.quota.cost_of("channels.list", calls=4))
+        # Fixed per-source limits keep the worst case at LIBRARY_READ_COST general units
+        # (plan Section 2, "Library read limits"; docs/adr/0003-quota-and-cache.md).
+        self.quota.check(QuotaCost(general=LIBRARY_READ_COST))
+        state = {"truncated": False}
         mine = self._mine()
         playlist = mine.get("contentDetails", {}).get("relatedPlaylists", {}).get("likes")
         likes = None
         if playlist:
             try:
-                likes = self._playlist_entries(playlist)
+                likes = self._playlist_entries(playlist, LIKES_LIMIT, state)
             except (NotFoundError, ForbiddenError):
                 pass
         if likes is None:
-            rows = self._items("videos.list", part="id", fields="id", auth="read",
-                               myRating="like", maxResults=50)
+            rows = self._capped("videos.list", LIKES_LIMIT, state, part="id", fields="id",
+                                auth="read", myRating="like")
             likes = [(row["id"], None) for row in rows]
         subscriptions = tuple(
             Subscription(row["snippet"]["resourceId"]["channelId"], row["snippet"]["title"],
                          _date(row["snippet"].get("publishedAt")))
-            for row in self._items("subscriptions.list", part="snippet", auth="read",
-                                   fields="snippet(resourceId/channelId,title,publishedAt)",
-                                   mine="true", maxResults=50)
+            for row in self._capped("subscriptions.list", SUBSCRIPTIONS_LIMIT, state,
+                                    part="snippet", auth="read", mine="true",
+                                    fields="snippet(resourceId/channelId,title,publishedAt)")
         )
         playlists = tuple(
             UserPlaylist(row["id"], row["snippet"]["title"],
                          row.get("contentDetails", {}).get("itemCount"))
-            for row in self._items("playlists.list", part="snippet,contentDetails", auth="read",
-                                   fields="id,snippet/title,contentDetails/itemCount",
-                                   mine="true", maxResults=50)
+            for row in self._capped("playlists.list", PLAYLISTS_LIMIT, state,
+                                    part="snippet,contentDetails", auth="read", mine="true",
+                                    fields="id,snippet/title,contentDetails/itemCount")
         )
         entries = [(p.playlist_id, key, added) for p in playlists
-                   for key, added in self._playlist_entries(p.playlist_id)]
+                   for key, added in self._playlist_entries(p.playlist_id,
+                                                            PLAYLIST_ITEMS_LIMIT, state)]
         ids = [key for key, _ in likes] + [key for _, key, _ in entries]
         metadata = self._metadata(ids, "videos.list", "snippet,contentDetails,status",
                                   VIDEO_FIELDS, _video, auth="read")
@@ -326,7 +351,8 @@ class LiveProvider:
             return videos.get(key) or Video(key, "Unavailable video", "", available=False)
 
         return Library(tuple(LikedVideo(lookup(key), date) for key, date in likes), subscriptions,
-                       playlists, tuple(PlaylistItem(p, lookup(key), date) for p, key, date in entries))
+                       playlists, tuple(PlaylistItem(p, lookup(key), date) for p, key, date in entries),
+                       truncated=state["truncated"])
 
     def ensure_write_scope(self):
         if self.read_only:
