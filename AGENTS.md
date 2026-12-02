@@ -39,11 +39,11 @@ tests/
   integration/         Component tests using fixtures
   e2e/                 MCP client workflows
   fixtures/            Synthetic test data only
-scripts/               local_check, docs validation, MCP smoke and live smoke
+scripts/               local_check, docs validation, Brain audit and search, MCP smoke and live smoke
 skills/                One directory per Agent Skill
 brain/                 PARA knowledge base
 docs/
-  adr/                 Architecture Decision Records
+  adr/                 Architecture Decision Records (NNNN-title.md, see README)
   api/                 User and developer API documentation
   architecture/        Architecture and interface documents
   stage-reviews/        Stage review notes

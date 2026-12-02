@@ -1,0 +1,64 @@
+# Testing and Skill Evaluations
+
+Test documentation for TQ-01 to TQ-08, including the dated Agent Skill
+evaluation record that TQ-07 requires before every stage submission and the
+defect log for TQ-08.
+
+## How to run
+
+From the repository root, in the Python 3.12 virtual environment:
+
+| Command | What it checks |
+| --- | --- |
+| `python -m pytest -q` | the whole suite, offline |
+| `python -m pytest -m unit` / `-m integration` / `-m e2e` | one layer (markers come from the directory) |
+| `ruff check .` | lint with the pinned rule set |
+| `python scripts/validate_docs.py` | Brain note metadata, wikilinks, local links, `SKILL.md` frontmatter |
+| `python scripts/brain_audit.py` | Brain duplicates, orphans and PARA placement (used by `brain-refine`) |
+| `python scripts/local_check.py` | the five-step `local-check` report |
+
+CI (`.github/workflows/ci.yml`) runs build, ruff, a whitespace check, pytest,
+the MCP smoke script, docs validation and a gitleaks history scan on every PR.
+The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
+at 200 general units and 2 searches.
+
+## Test layers
+
+| Layer | Folder | Count (2026-12-02) | Covers |
+| --- | --- | --- | --- |
+| Unit (TQ-01) | `tests/unit/` | 416 tests | similarity scoring, duration parsing, playlist selection and constraints, validation, quota, cache, OAuth flow, errors, envelopes, Brain scripts, `local-check` |
+| Integration (TQ-02) | `tests/integration/` | 121 tests | each service with `FixtureProvider`; `LiveProvider` with `httpx.MockTransport` (library limits, writes, grants); `local-check` against the real fixture server |
+| End-to-end (TQ-03) | `tests/e2e/` | 26 tests | an MCP client against the stdio server: FR-01 to FR-05, elicitation accept, decline and unsupported, replay, cancel, invalid input, auth required |
+
+Negative tests (TQ-04) and quota rejection (TQ-06) are mapped test by test in
+[traceability.md](../traceability.md#testing-requirements). Fixtures in
+`tests/fixtures/` are synthetic and include prompt-injection titles.
+
+## Skill evaluations (TQ-07)
+
+Each row is one evaluation run. Re-run every skill before each stage
+submission and add new rows; never edit old rows.
+
+| Date | Stage | Skill | Evaluation | Evidence | Result |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | 1 | SK-01 `brain-ingest` | Three research notes produced; sources and requirement IDs checked by a human | `docs/stage-reviews/stage-1-review.md`; notes pass `validate_docs.py` | PASS (one silent fetch failure caught in review) |
+| 2026-11-29 | 1 | SK-04 `local-check` (3-step version) | Ran on Windows, Python 3.12.7 | `docs/stage-reviews/stage-1-review.md` | PASS after audit fixes |
+| 2026-12-02 | 2 | SK-02 `brain-refine` | Seeded vault with a duplicate (same title in `inbox/` and `resources/`), a broken link, an unfiled note and missing metadata | Before: `brain_audit.py` 2 errors, 7 warnings. The skill merged the duplicate (union of facts, sources, requirements, earliest date), repaired the link, filed the note in `areas/engineering/`, added metadata, updated the index and logged the run. After: 0 errors, 0 warnings. Output kept in `tests/fixtures/brain_refine_eval/refined/`; `tests/unit/test_brain_audit.py` checks both vaults in CI | PASS |
+| 2026-12-02 | 2 | SK-02 `brain-refine` | Real vault refine run | Moved `stage-1.md` to `archive/`, added the Stage 2 project note, the AI-session note and the engineering area note, updated the index and logged the run. `brain_audit.py`: 0 errors, 0 warnings | PASS |
+| 2026-12-02 | 2 | SK-03 `brain-query` | Q1, answerable: "How long do OAuth refresh tokens last in Testing mode and what must the server do?" | Answer: seven days, earlier on revocation; on `invalid_grant`, clear the credential and report re-authorisation; refresh tokens go in the OS store. Every claim cited [[brain/resources/youtube-api/oauth-testing-expiry]]; the search ranked it first | PASS |
+| 2026-12-02 | 2 | SK-03 `brain-query` | Q2, not answerable: "Which MCP client will be used for the Stage 4 live demo?" | `brain_search.py` returned keyword matches (`stage-1`, `mcp-tools-and-elicitation`, `index`). Reading them showed no answer (OD-02 is open), so the skill replied "not in the vault" and suggested an ADR. The search alone could not decide this; the skill's read-before-answering step did | PASS |
+| 2026-12-02 | 2 | SK-03 `brain-query` | Draft an ADR from the vault | Drafted [ADR-0005](../adr/0005-similarity-scoring.md), which cites three distilled notes and passes `validate_docs.py`; status left Proposed for the team | PASS |
+| 2026-12-02 | 2 | SK-04 `local-check` (5-step version) | Clean run on Windows 11, Python 3.12.7 | `PASS 1. Build`, `PASS 2. Automated tests`, `PASS 3. Start local server (protocol 2026-07-28, 10 tools listed)`, `PASS 4. Invoke read-only tool`, `PASS 5. Report 4/4` | PASS |
+| 2026-12-02 | 2 | SK-04 `local-check` | Deliberately broken step: `--skip-tests --fixtures tests/fixtures/does-not-exist.json` | Step 3 FAIL with the server's `FileNotFoundError`, step 4 SKIP, step 2 SKIP, overall FAIL, exit code 1. `tests/unit/test_local_check.py` and `tests/integration/test_local_check_server.py` cover it in CI | PASS |
+
+## Defect log (TQ-08)
+
+| ID | Found | Defect | Fix | Regression test |
+| --- | --- | --- | --- | --- |
+| D-01 | 2026-11-29 | CI failed on every run since PR #26: unpinned ruff rules | Pinned `[tool.ruff.lint] select` | CI lint step |
+| D-02 | 2026-11-29 | MCP tools returned no structured content with `mcp` 2.3.0 (`-> dict`) | Return `dict[str, Any]` | `scripts/smoke_mcp.py` in CI; `tests/e2e/test_server.py` |
+| D-03 | 2026-12-02 | `LiveProvider.get_library()` read without limits and never set `Library.truncated`, despite ADR-0003 and the plan; the field did not exist, and services read it with `getattr` | Added the field and the four limit constants, capped paging, and a 58-unit pre-check | `tests/integration/test_live_library.py::test_large_library_stops_at_read_limits_and_sets_truncated`, `::test_library_pre_check_rejects_before_any_request` |
+| D-04 | 2026-12-02 | `local-check` reported 3 steps instead of the 5 that SK-04 requires, and had no FAIL-path test | Rewrote `scripts/local_check.py` with five reported steps | `tests/unit/test_local_check.py` |
+
+Open a GitHub issue labelled `defect` for each new defect and link its
+regression test here.

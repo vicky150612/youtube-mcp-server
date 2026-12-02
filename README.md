@@ -1,9 +1,17 @@
 # YouTube MCP Server
 
 Python 3.12 stdio MCP server for YouTube discovery and account workflows.
-See the [provider integration and live demo](docs/api/provider.md), the
-[architecture and interface plan](docs/architecture/Architecture_and_Interface_Plan.md),
-and the [contributor guide](AGENTS.md).
+
+| Read | For |
+| --- | --- |
+| [MCP tool reference](docs/api/tools.md) | users and client setup |
+| [Provider integration and live mode](docs/api/provider.md) | live configuration |
+| [System design and UML](docs/architecture/System_Design.md) | architecture and diagrams |
+| [Architecture and interface plan](docs/architecture/Architecture_and_Interface_Plan.md) | exact contracts |
+| [ADRs](docs/adr/README.md) | design decisions |
+| [Testing and skill evaluations](docs/testing/README.md) | tests, evaluations, defects |
+| [Development plan](docs/development-plan.md), [traceability](docs/traceability.md), [changelog](CHANGELOG.md) | process |
+| [Contributor guide](AGENTS.md) | rules for contributors and AI assistants |
 
 ## Setup
 
@@ -22,8 +30,18 @@ python scripts/validate_docs.py
 python scripts/local_check.py
 ```
 
-`local_check.py` builds the package, runs the tests and calls one tool on a
-fixture-mode stdio server. It needs no Google credentials.
+`local_check.py` reports five steps: build, tests, start the fixture-mode
+stdio server, call one read-only tool, and the overall result. It needs no
+Google credentials and uses no quota.
+
+## Agent Skills
+
+| Skill | Purpose | Helper |
+| --- | --- | --- |
+| [`brain-ingest`](skills/brain-ingest/SKILL.md) | add research notes to the Brain | - |
+| [`brain-refine`](skills/brain-refine/SKILL.md) | file notes in PARA, merge duplicates, fix links | `scripts/brain_audit.py` |
+| [`brain-query`](skills/brain-query/SKILL.md) | answer from the Brain with citations; draft ADRs | `scripts/brain_search.py` |
+| [`local-check`](skills/local-check/SKILL.md) | confirm the project works on this machine | `scripts/local_check.py` |
 
 Tests live in `tests/unit`, `tests/integration` and `tests/e2e`, and each test
 is marked by its directory, so `python -m pytest -m unit` runs only unit tests.
