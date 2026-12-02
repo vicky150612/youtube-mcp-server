@@ -1,7 +1,7 @@
 """The provider boundary between application services and YouTube.
 
 See ``docs/architecture/Architecture_and_Interface_Plan.md`` Section 2 and
-``docs/adr/provider-boundary.md``. This module must not import Google client
+``docs/adr/0001-provider-boundary.md``. This module must not import Google client
 libraries or deal with raw API responses; that belongs in ``providers/live.py``.
 """
 
@@ -11,7 +11,7 @@ from typing import Protocol
 from youtube_mcp.models import AuthStatus, Channel, Library, Video
 
 # Worst-case general units for one get_library() call under the fixed library read
-# limits (plan Section 2, "Library read limits"; docs/adr/quota-and-cache.md).
+# limits (plan Section 2, "Library read limits"; docs/adr/0003-quota-and-cache.md).
 # Services pre-check this before calling get_library(). Change it only together
 # with the limits table in a reviewed PR.
 LIBRARY_READ_COST = 58
