@@ -12,13 +12,26 @@ From the repository root, in the Python 3.12 virtual environment:
 | --- | --- |
 | `python -m pytest -q` | the whole suite, offline |
 | `python -m pytest -m unit` / `-m integration` / `-m e2e` | one layer (markers come from the directory) |
+| `python -m pytest -q --cov` | the suite with line and branch coverage; fails under the threshold |
 | `ruff check .` | lint with the pinned rule set |
 | `python scripts/validate_docs.py` | Brain note metadata, wikilinks, local links, `SKILL.md` frontmatter |
 | `python scripts/brain_audit.py` | Brain duplicates, orphans and PARA placement (used by `brain-refine`) |
 | `python scripts/local_check.py` | the five-step `local-check` report |
 
-CI (`.github/workflows/ci.yml`) runs build, ruff, a whitespace check, pytest,
-the MCP smoke script, docs validation and a gitleaks history scan on every PR.
+CI (`.github/workflows/ci.yml`) runs build, ruff, a whitespace check, pytest
+with coverage, the MCP smoke script, docs validation and a gitleaks history
+scan on every PR, after installing the pinned versions in `constraints.txt`.
+
+## Coverage (#75)
+
+CI runs `pytest --cov` with line and branch coverage of `src/youtube_mcp`
+(settings in `[tool.coverage.*]` in `pyproject.toml`) and fails below the
+threshold. The terminal report is in the job log; `coverage.xml` and the HTML
+report are uploaded as the `coverage-report` artifact (kept 14 days).
+
+| Date | Total (line + branch) | Threshold | Lowest modules |
+| --- | --- | --- | --- |
+| 2026-12-03 | 90.0% (611 tests, local, Windows) | 85% (proposed; agree in review) | `server.py` 33% (stdio entry point runs in a subprocess, not measured), `auth/tokens.py` 28% (OS keyring), `providers/live.py` 76% |
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
 
