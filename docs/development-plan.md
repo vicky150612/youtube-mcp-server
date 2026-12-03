@@ -75,7 +75,9 @@ link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
   proposed or created playlist.
 - **OD-04 and OD-02 are still open.** SK-05 step 1 needs a decided, compliant
   summary source (NFR-01), and Stage 4 needs a demo client with elicitation
-  support (NFR-09, FR-05).
+  support (NFR-09, FR-05). *OD-04 decided 2026-12-03 in
+  [ADR-0013](adr/0013-video-summary-source.md): metadata from
+  `get_video_details` only.*
 
 ### Shashank Peddi (`vicky150612`): server support for SK-05
 
