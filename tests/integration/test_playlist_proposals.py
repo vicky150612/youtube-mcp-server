@@ -161,3 +161,70 @@ def test_seeded_proposal_digest_covers_the_seed_list(fixture_provider, fake_cloc
     other = dataclasses.replace(proposal, constraints=dataclasses.replace(
         proposal.constraints, seed_video_ids=SEEDS[:3]))
     assert proposal.digest == proposal_digest(proposal) != proposal_digest(other)
+
+
+# Issue #66: negative and safety tests for the seeded path (TQ-04, TQ-06).
+
+def test_seeded_over_budget_makes_zero_provider_calls(fixture_provider):
+    with pytest.raises(OverBudgetError):
+        service(fixture_provider, general=1).propose(constraints(seed_video_ids=SEEDS))
+    assert fixture_provider.calls == []
+
+
+def test_seeded_path_needs_no_search_quota(fixture_provider):
+    proposal = service(fixture_provider, search=0).propose(constraints(seed_video_ids=SEEDS))
+    assert len(proposal.videos) == 3
+    assert "search_videos" not in {c[0] for c in fixture_provider.calls}
+
+
+def test_seeded_unknown_cost_fails_closed_before_provider_calls(fixture_provider, monkeypatch):
+    from youtube_mcp.errors import UnknownCostError
+    from youtube_mcp.quota import manager
+    monkeypatch.delitem(manager.COSTS, "videos.list")
+    with pytest.raises(UnknownCostError):
+        service(fixture_provider).propose(constraints(seed_video_ids=SEEDS))
+    assert fixture_provider.calls == []
+
+
+def test_private_deleted_and_unusable_seeds_are_skipped(fixture_provider):
+    seeds = ("Fixture0004",   # private
+             "Deleted0001",   # deleted: not returned by videos.list
+             "Fixture0012",   # unknown duration
+             "Fixture0006",   # unparseable duration
+             "Fixture0009",   # longer than max_video_s
+             *SEEDS)
+    proposal = service(fixture_provider).propose(constraints(seed_video_ids=seeds))
+    assert proposal.skipped_seeds == seeds[:5]
+    assert [v.video_id for v in proposal.videos] == ["Fixture0002", "Fixture0001", "Fixture0007"]
+
+
+def test_wrong_language_seed_is_skipped_and_unknown_needs_opt_in(fixture_provider):
+    seeds = ("Fixture0011", "Fixture0005", *SEEDS)  # Spanish, unknown language
+    c = constraints(total_duration_s=720, max_video_s=700, language="en", seed_video_ids=seeds)
+    proposal = service(fixture_provider).propose(c)
+    assert proposal.skipped_seeds == ("Fixture0011", "Fixture0005")
+    allowed = service(fixture_provider).propose(
+        dataclasses.replace(c, allow_unknown_language=True))
+    assert allowed.skipped_seeds == ("Fixture0011",)
+    assert allowed.unknown_language == ("Fixture0005",)
+
+
+def test_seeds_that_cannot_reach_the_target_are_impossible_constraints(fixture_provider):
+    with pytest.raises(ConstraintError) as error:
+        service(fixture_provider).propose(
+            constraints(total_duration_s=3600, max_video_s=600, seed_video_ids=SEEDS))
+    assert "among the seed videos" in error.value.message
+    assert "Add more seed videos" in error.value.next_action
+
+
+def test_only_unusable_seeds_is_impossible_and_never_searches(fixture_provider):
+    with pytest.raises(ConstraintError):
+        service(fixture_provider).propose(constraints(seed_video_ids=("Fixture0004",)))
+    assert "search_videos" not in {c[0] for c in fixture_provider.calls}
+
+
+def test_seeded_proposal_is_deterministic(fixture_provider, fake_clock):
+    a = service(fixture_provider, fake_clock).propose(constraints(seed_video_ids=SEEDS))
+    b = service(FixtureProvider(fixture_provider.data), fake_clock).propose(
+        constraints(seed_video_ids=SEEDS))
+    assert a.videos == b.videos and a.digest == b.digest
