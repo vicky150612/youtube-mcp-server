@@ -23,14 +23,15 @@ Windows, or `python3.12 -m venv .venv` on POSIX. Activate it with
 root.
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -c constraints.txt -e ".[dev]"
 python -m pytest -q
 ruff check .
 python scripts/validate_docs.py
 python scripts/local_check.py
 ```
 
-`local_check.py` reports five steps: build, tests, start the fixture-mode
+`constraints.txt` pins the versions CI uses; installing without `-c
+constraints.txt` also works but may pick newer releases. `local_check.py` reports five steps: build, tests, start the fixture-mode
 stdio server, call one read-only tool, and the overall result. It needs no
 Google credentials and uses no quota.
 

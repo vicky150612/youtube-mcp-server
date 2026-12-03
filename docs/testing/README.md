@@ -22,6 +22,29 @@ the MCP smoke script, docs validation and a gitleaks history scan on every PR.
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
 
+## Dependency pins
+
+`constraints.txt` (#76, NFR-08) fixes the exact version of every package that
+`ci.yml` and `live.yml` install, so a new upstream release (for example an
+`mcp` 3.x) cannot change a CI result without a reviewed PR. It only pins
+versions; `pyproject.toml` still decides what is installed and the allowed
+ranges. Install with `python -m pip install -c constraints.txt -e ".[dev]"`.
+
+Update procedure (in a task branch and PR):
+
+1. Create a fresh Python 3.12 virtual environment and install without the
+   pins: `python -m pip install -e ".[dev]"`.
+2. Regenerate the pins, keeping the header comment:
+   `python -m pip freeze --exclude-editable`, pasted below the header of
+   `constraints.txt`.
+3. Run `python -m pytest -q`, `ruff check .`, `python scripts/validate_docs.py`
+   and `python scripts/local_check.py`.
+4. Open a PR that names the packages whose versions changed, and let CI pass
+   on it before merging.
+
+Raise a range in `pyproject.toml` (for example `mcp>=2,<3`) only in a
+reviewed PR, together with the new pins.
+
 ## Live smoke workflow
 
 `live.yml` runs `scripts/live_smoke.py` every Monday at 10:18 UTC and can also
