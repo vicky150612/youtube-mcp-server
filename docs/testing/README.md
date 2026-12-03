@@ -35,6 +35,9 @@ report are uploaded as the `coverage-report` artifact (kept 14 days).
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
 
+The CI plan (what runs where and when, the gates, the live quota budget and
+dated results of real runs) is in [ci-plan.md](ci-plan.md).
+
 ## Dependency pins
 
 `constraints.txt` (#76, NFR-08) fixes the exact version of every package that
