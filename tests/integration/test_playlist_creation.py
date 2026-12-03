@@ -245,6 +245,16 @@ def test_quota_exhaustion_stops_adding_and_reports_rest_as_failed(fixture_provid
     assert result.added == (ids[0],) and result.failed == (ids[1], ids[2])
 
 
+def test_rate_limit_mid_creation_stops_adding_and_reports_rest_as_failed(fixture_provider,
+                                                                        fake_clock):
+    # Issue #77: rate limiting during writes is never retried in a loop.
+    from youtube_mcp.errors import RateLimitedError
+    svc, proposal, ids = flaky(fixture_provider, fake_clock, {1: RateLimitedError})
+    result = svc.create(proposal.proposal_id, lambda p: True)
+    assert result.added == (ids[0],) and result.failed == (ids[1], ids[2])
+    assert state(svc, proposal) == "partially-created"
+
+
 def test_injection_style_titles_trigger_no_write(setup):
     svc, provider, proposal = setup
     titles = [v.title for v in proposal.videos]
