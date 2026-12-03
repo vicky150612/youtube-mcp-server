@@ -14,7 +14,7 @@ change before merge.
 | Deliverable | Result |
 | --- | --- |
 | Design doc with UML diagrams (SE-02) | `docs/architecture/System_Design.md`: 14 Mermaid diagrams covering context, layers, deployment, provider/service classes, the domain model, ER, five sequence diagrams (FR-01, FR-03/04, FR-05 propose and create, OAuth), quota activity, proposal state and skills. All render with Mermaid 11.4.1. The Interface Plan is synced with the code |
-| ADRs (SE-03, SB-03) | Renumbered `0001`-`0011` with an index and a template. 0001-0003 were already accepted; 0004-0011 are new and Proposed. Every ADR cites at least one distilled note; `validate_docs.py` passes |
+| ADRs (SE-03, SB-03) | Renumbered `0001`-`0011` with an index and a template. 0001-0003 were already accepted; 0004-0011 were new and were accepted on 2026-12-02 in PR #61. Every ADR cites at least one distilled note; `validate_docs.py` passes |
 | `brain-refine` (SK-02) | `skills/brain-refine/SKILL.md` and `scripts/brain_audit.py`. The seeded-vault evaluation and the real vault run both pass |
 | `brain-query` (SK-03) | `skills/brain-query/SKILL.md` and `scripts/brain_search.py`. Evaluations pass: an answerable question, an unanswerable question, and an ADR draft |
 | `local-check` (SK-04) | Five separately reported steps; a deliberately broken step is reported FAIL. It has unit and integration tests |
@@ -88,7 +88,18 @@ change before merge.
 | `python scripts/brain_audit.py` | PASS, 0 errors, 0 warnings |
 | `python scripts/local_check.py` | PASS, all five steps |
 | Mermaid render of all 14 diagrams | PASS (Mermaid 11.4.1 in a browser) |
-| Hosted CI and gitleaks | Not run: nothing is pushed yet |
+| Hosted CI and gitleaks | PASS on PR #49 and on `main` after the PR #49 and PR #61 merges |
+
+## Follow-up status (2026-12-03)
+
+| Item | Status |
+| --- | --- |
+| Review of the Stage 2 PR | Done: PR #49 approved by a second member and merged |
+| Accept ADRs 0004-0011, decide ADR-0009 | Done in PR #61; ADR-0009 is tools-only |
+| Tags `v0.1.0` and `v0.2.0` | Done |
+| Stage 2 issues | Opened and then deleted by repository-owner decision; traceability links PR #49 directly. Stage 3 work uses issues again |
+| `.gitattributes` and line-ending normalisation | Done in the Stage 2 follow-up PR |
+| `YOUTUBE_LIVE_SMOKE_API_KEY` secret and a passing `live.yml` run | Open: needs the repository owner (see [docs/testing/README.md](../testing/README.md#live-smoke-workflow)) |
 
 ## Dated skill evaluations (TQ-07)
 

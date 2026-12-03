@@ -2,6 +2,9 @@ name: Weekly public YouTube API smoke
 on:
   schedule:
     - cron: '18 10 * * 1'
+  # Manual run, for example right after the repository secret is added. Uses
+  # the same capped, read-only job as the schedule.
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

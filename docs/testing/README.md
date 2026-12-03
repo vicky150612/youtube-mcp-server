@@ -22,6 +22,28 @@ the MCP smoke script, docs validation and a gitleaks history scan on every PR.
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
 
+## Live smoke workflow
+
+`live.yml` runs `scripts/live_smoke.py` every Monday at 10:18 UTC and can also
+be started by hand (Actions, "Weekly public YouTube API smoke", "Run
+workflow"). It is read-only: one search and one `videos.list` call with no
+OAuth and no writes.
+
+It needs the repository secret `YOUTUBE_LIVE_SMOKE_API_KEY`. Without it the run
+fails with "The scheduled YouTube API key is missing", as it did on 2026-11-30.
+The repository owner sets it up once:
+
+1. In the team's Google Cloud project, create an API key and restrict it to
+   "YouTube Data API v3" only. Do not create an extra project for quota.
+2. In GitHub, open Settings, "Secrets and variables", Actions, "New repository
+   secret". Name it `YOUTUBE_LIVE_SMOKE_API_KEY` and paste the key there. Never
+   paste the key into chat, an issue, a commit or an AI tool.
+3. Start the workflow by hand and record the result here.
+
+| Date | Trigger | Result |
+| --- | --- | --- |
+| 2026-11-30 | schedule | FAIL: secret missing |
+
 ## Test layers
 
 | Layer | Folder | Count (2026-12-02) | Covers |
@@ -47,7 +69,7 @@ submission and add new rows; never edit old rows.
 | 2026-12-02 | 2 | SK-02 `brain-refine` | Real vault refine run | Moved `stage-1.md` to `archive/`, added the Stage 2 project note, the AI-session note and the engineering area note, updated the index and logged the run. `brain_audit.py`: 0 errors, 0 warnings | PASS |
 | 2026-12-02 | 2 | SK-03 `brain-query` | Q1, answerable: "How long do OAuth refresh tokens last in Testing mode and what must the server do?" | Answer: seven days, earlier on revocation; on `invalid_grant`, clear the credential and report re-authorisation; refresh tokens go in the OS store. Every claim cited [[brain/resources/youtube-api/oauth-testing-expiry]]; the search ranked it first | PASS |
 | 2026-12-02 | 2 | SK-03 `brain-query` | Q2, not answerable: "Which MCP client will be used for the Stage 4 live demo?" | `brain_search.py` returned keyword matches (`stage-1`, `mcp-tools-and-elicitation`, `index`). Reading them showed no answer (OD-02 is open), so the skill replied "not in the vault" and suggested an ADR. The search alone could not decide this; the skill's read-before-answering step did | PASS |
-| 2026-12-02 | 2 | SK-03 `brain-query` | Draft an ADR from the vault | Drafted [ADR-0005](../adr/0005-similarity-scoring.md), which cites three distilled notes and passes `validate_docs.py`; status left Proposed for the team | PASS |
+| 2026-12-02 | 2 | SK-03 `brain-query` | Draft an ADR from the vault | Drafted [ADR-0005](../adr/0005-similarity-scoring.md), which cites three distilled notes and passes `validate_docs.py`; status left Proposed for the team (accepted in PR #61) | PASS |
 | 2026-12-02 | 2 | SK-04 `local-check` (5-step version) | Clean run on Windows 11, Python 3.12.7 | `PASS 1. Build`, `PASS 2. Automated tests`, `PASS 3. Start local server (protocol 2026-07-28, 10 tools listed)`, `PASS 4. Invoke read-only tool`, `PASS 5. Report 4/4` | PASS |
 | 2026-12-02 | 2 | SK-04 `local-check` | Deliberately broken step: `--skip-tests --fixtures tests/fixtures/does-not-exist.json` | Step 3 FAIL with the server's `FileNotFoundError`, step 4 SKIP, step 2 SKIP, overall FAIL, exit code 1. `tests/unit/test_local_check.py` and `tests/integration/test_local_check_server.py` cover it in CI | PASS |
 
