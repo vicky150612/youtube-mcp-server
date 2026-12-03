@@ -20,5 +20,6 @@ an ADR; supersede it with a new one.
 | [0011](0011-candidate-retrieval-under-search-budget.md) | Two search pages per tool call | Accepted 2026-12-02 | NFR-02, OD-09 |
 | [0012](0012-seeded-playlist-proposals.md) | `propose_playlist` accepts up to 50 seed video IDs (no search) | Proposed 2026-12-03 | SK-05, FR-05 |
 | [0013](0013-video-summary-source.md) | SK-05 summary from `get_video_details` metadata only (decides OD-04) | Proposed 2026-12-03 | SK-05, NFR-01, OD-04 |
+| [0014](0014-demo-client.md) | Stage 4 demo on the SDK-based `scripts/demo_client.py`; an AI client only if it passes the elicitation check (decides OD-02) | Proposed 2026-12-03 | NFR-09, FR-05, OD-02 |
 
-Open decisions not yet covered: OD-02 (demo MCP client), needed for Stage 4.
+OD-02 and OD-04, the decisions left open after Stage 2, are now covered by ADR-0014 and ADR-0013.
