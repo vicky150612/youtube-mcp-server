@@ -22,7 +22,7 @@ from youtube_mcp.mcp import schemas
 from youtube_mcp.services import validation
 from youtube_mcp.services.analysis import AnalysisService
 from youtube_mcp.services.playlist import (
-    PlaylistService, ProposalStore, format_duration, manual_export,
+    PlaylistService, ProposalStore, analyse_playlist, format_duration, manual_export,
 )
 from youtube_mcp.services.recommendation import RecommendationService
 from youtube_mcp.services.similarity import SimilarityService
@@ -166,6 +166,7 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
                 "skipped_seeds": list(p.skipped_seeds),
                 "write_cost": p.write_cost,
                 "expires_at": p.expires_at.isoformat(),
+                "analysis": jsonable(analyse_playlist(p.videos, p.checks)),
             }}
         return schemas.run_tool(
             "propose_playlist", action,

@@ -21,10 +21,12 @@ from youtube_mcp.models.library import (
 from youtube_mcp.models.playlist import (
     ConstraintCheck,
     CreatedPlaylist,
+    PlaylistAnalysis,
     PlaylistConstraints,
     PlaylistProposal,
     Privacy,
     ProposalState,
+    ShareCount,
 )
 from youtube_mcp.models.quota import Bucket, QuotaCost, QuotaStatus
 from youtube_mcp.models.video import Filters, ScoredVideo, Video, parse_iso8601_duration
@@ -43,6 +45,7 @@ __all__ = [
     "LikedVideo",
     "Period",
     "PeriodSummary",
+    "PlaylistAnalysis",
     "PlaylistConstraints",
     "PlaylistItem",
     "PlaylistProposal",
@@ -53,6 +56,7 @@ __all__ = [
     "RankedEntry",
     "ScoredChannel",
     "ScoredVideo",
+    "ShareCount",
     "SourceCounts",
     "Subscription",
     "TrendPoint",
