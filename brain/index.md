@@ -41,6 +41,7 @@ archive.
 - [[brain/resources/README|How to organise research]]
 - [[brain/resources/note-template|Research-note template]]
 - [[brain/resources/mcp/mcp-tools-and-elicitation|MCP tools and elicitation]]
+- [[brain/resources/mcp/tool-argument-types|Strict and lax argument types for MCP tools]] (D-05)
 - [[brain/resources/agent-skills/agent-skills-format|Agent Skills format]]
 - [[brain/log|Brain skill-run log]]
 

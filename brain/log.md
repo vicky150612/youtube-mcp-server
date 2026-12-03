@@ -87,6 +87,25 @@ relevant requirement, issue, or pull request references.
   distilled note. All are Proposed, pending team review. Requirements: SE-03,
   SB-03.
 
+- **2026-12-03 - brain-ingest (SK-01), Stage 3 evaluation:** Summarised the
+  official Pydantic Strict Mode and Conversion Table pages (accessed
+  2026-12-03) and the server probe behind defect D-05. Added
+  [[brain/resources/mcp/tool-argument-types]] and an index entry.
+  Requirements: NFR-04, TQ-04. Related issue: #77.
+
+- **2026-12-03 - brain-refine (SK-02), Stage 3 evaluation:** Re-ran the audit
+  on `tests/fixtures/brain_refine_eval/`: seeded vault 2 errors, 7 warnings;
+  refined vault 0 and 0. Real vault: 0 errors, 0 warnings.
+
+- **2026-12-03 - brain-query (SK-03), Stage 3 evaluation:** Q1 "How many
+  `search.list` calls are available per day, and what does one search page
+  cost?" was answered from [[brain/resources/youtube-api/quota-buckets]] (a
+  separate 100-call daily bucket; every page is one request). Search ranked
+  that note 8th because it never says `search.list`; the index walk found it.
+  Q2 "Which desktop AI clients support MCP form elicitation?" is not in the
+  vault: [[brain/resources/mcp/mcp-tools-and-elicitation]] lists it as an open
+  question (see ADR-0014).
+
 ## Source and relevance
 
 This log is the project record for Brain skill runs, as requested in Step 2.
