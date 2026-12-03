@@ -16,7 +16,8 @@ digest, write-quota pre-check, write scope, explicit confirmation, then mark
 import hashlib
 import json
 import secrets
-from collections.abc import Callable
+import statistics
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, replace
 from datetime import datetime, timedelta
 from threading import RLock
@@ -28,8 +29,8 @@ from youtube_mcp.errors import (
     RateLimitedError,
 )
 from youtube_mcp.models import (
-    ConstraintCheck, CreatedPlaylist, PlaylistConstraints, PlaylistProposal, ProposalState,
-    ScoredVideo, Video,
+    ConstraintCheck, CreatedPlaylist, PlaylistAnalysis, PlaylistConstraints, PlaylistProposal,
+    ProposalState, ScoredVideo, ShareCount, Video,
 )
 from youtube_mcp.services.similarity import (
     CANDIDATE_BATCHES, SEARCH_RESULTS, build_query, keywords, rank, score_video,
@@ -41,6 +42,7 @@ __all__ = [
     "ConfirmFn",
     "PlaylistService",
     "ProposalStore",
+    "analyse_playlist",
     "format_duration",
     "manual_export",
     "proposal_digest",
@@ -72,6 +74,49 @@ def manual_export(proposal: PlaylistProposal) -> str:
     lines = [f"{v.title} ({format_duration(v.duration_s or 0)}): "
              f"https://www.youtube.com/watch?v={v.video_id}" for v in proposal.videos]
     return "To add these videos yourself: " + "; ".join(lines)
+
+
+def _shares(videos: Sequence[Video], name) -> tuple[ShareCount, ...]:
+    counts: dict[str, list[int]] = {}
+    for video in videos:
+        entry = counts.setdefault(name(video), [0, 0])
+        entry[0] += 1
+        entry[1] += video.duration_s or 0
+    ordered = sorted(counts.items(), key=lambda item: (-item[1][0], item[0]))
+    return tuple(ShareCount(key, videos, seconds) for key, (videos, seconds) in ordered)
+
+
+def analyse_playlist(videos: Sequence[Video],
+                     checks: Sequence[ConstraintCheck] = ()) -> PlaylistAnalysis:
+    """Summarise durations, channels, languages and checks of ``videos`` (deterministic).
+
+    Pure function on internal models: no provider calls and no quota. Unknown
+    durations count as 0 seconds and unknown languages as ``"unknown"``.
+    """
+    durations = [v.duration_s or 0 for v in videos]
+    total = sum(durations)
+    count = len(durations)
+    shortest, longest = (min(durations), max(durations)) if durations else (0, 0)
+    mean = round(total / count) if count else 0
+    median = round(statistics.median(durations)) if count else 0
+    channels = _shares(videos, lambda v: v.channel_title or v.channel_id or "unknown")
+    languages = _shares(videos, lambda v: v.language or "unknown")
+    passed = sum(1 for c in checks if c.passed)
+    summary = (
+        f"{count} video{'s' if count != 1 else ''}, {format_duration(total)} total"
+        + (f" ({format_duration(shortest)} to {format_duration(longest)} each, median "
+           f"{format_duration(median)})" if count else "")
+        + f"; {len(channels)} channel{'s' if len(channels) != 1 else ''}"
+        + (f"; languages: {', '.join(f'{s.name} {s.videos}' for s in languages)}"
+           if languages else "")
+        + (f"; {passed} of {len(checks)} checks passed" if checks else "")
+        + "."
+    )
+    return PlaylistAnalysis(
+        video_count=count, total_duration_s=total, shortest_s=shortest, longest_s=longest,
+        mean_s=mean, median_s=median, channels=channels, languages=languages,
+        checks_passed=passed, checks_total=len(checks), summary=summary,
+    )
 
 
 def _canonical(value):
@@ -349,11 +394,13 @@ class PlaylistService:
                 except AppError:
                     failed.append(video.video_id)
         self.store.set_state(proposal.proposal_id, "partially-created" if failed else "created")
+        added_videos = [v for v in proposal.videos if v.video_id in set(added)]
         return CreatedPlaylist(
             playlist_id=playlist_id,
             url=f"https://www.youtube.com/playlist?list={playlist_id}",
             added=tuple(added),
             failed=tuple(failed),
+            analysis=analyse_playlist(added_videos, proposal.checks),
         )
 
     def cancel(self, proposal_id: str) -> None:

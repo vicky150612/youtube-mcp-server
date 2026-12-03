@@ -113,7 +113,8 @@ library read made counts a lower bound.
 | `allow_unknown_language` | boolean | include videos with no language metadata (they are flagged) |
 | `seed_video_ids` | list of strings | optional, 1 to 50 video IDs or watch, `youtu.be` or Shorts URLs, such as the `find_similar_videos` results; duplicates are dropped |
 
-**Data:** `proposal: {proposal_id, videos[{video_id, title, channel, duration_s, language}], total_duration_s, checks[{name, passed, detail}], unknown_language[], seed_video_ids[], skipped_seeds[], write_cost, expires_at}`.
+**Data:** `proposal: {proposal_id, videos[{video_id, title, channel, duration_s, language}], total_duration_s, checks[{name, passed, detail}], unknown_language[], seed_video_ids[], skipped_seeds[], write_cost, expires_at, analysis}`.
+`analysis` is described under [Playlist analysis](#playlist-analysis).
 The total is within ±10% of the request
 ([ADR-0008](../adr/0008-playlist-tolerance-and-language.md)). The proposal
 expires after 15 minutes, and a newer proposal supersedes it.
@@ -139,14 +140,28 @@ It then asks the user through MCP elicitation. The question names the
 playlist, every video, the proposal ID, the digest and the quota cost, and
 warns that titles are untrusted. The playlist is created only when the user
 accepts with `confirm: true`.
-**Data:** `{playlist_id, url, added[], failed[]}`. Partial failures are listed
-in `failed`.
+**Data:** `{playlist_id, url, added[], failed[], analysis}`. Partial failures
+are listed in `failed`; `analysis` covers only the videos in `added`.
 **Quota:** `53 + 50 x videos` G; for example, 10 videos cost 553 G.
 **Errors:** `confirmation_failed` (declined, cancelled, or a client without
 elicitation; `next_action` carries a manual export), `proposal_invalid`
 (expired, used, cancelled, superseded, modified or another account's),
 `not_found`, `auth_required` (write consent missing), `youtube_signup_required`,
 `over_budget`, `provider_error`.
+
+### Playlist analysis
+
+Both playlist results carry a short analysis for step 5 of the
+`video-to-playlist` skill (SK-05). It is computed from the proposal on the
+server, with no API calls and no quota, and is deterministic (NFR-10).
+
+`analysis: {video_count, total_duration_s, shortest_s, longest_s, mean_s, median_s, channels[{name, videos, duration_s}], languages[{name, videos, duration_s}], checks_passed, checks_total, summary}`
+
+- Mean and median are rounded to whole seconds.
+- `channels` and `languages` are sorted by number of videos, then by name. A
+  video with no language metadata counts under `unknown`.
+- `summary` is one plain-text line, for example
+  `3 videos, 12:00 total (3:00 to 5:00 each, median 4:00); 2 channels; languages: en 3; 3 of 3 checks passed.`
 
 ### `cancel_playlist_proposal(proposal_id)` (FR-05, local only)
 

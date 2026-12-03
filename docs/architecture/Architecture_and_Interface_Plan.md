@@ -260,6 +260,27 @@ class CreatedPlaylist:
     url: str
     added: tuple[str, ...]            # video IDs
     failed: tuple[str, ...]           # video IDs
+    analysis: PlaylistAnalysis | None = None   # of the added videos (#65)
+
+@dataclass(frozen=True)
+class ShareCount:
+    name: str                         # channel title or language code ("unknown")
+    videos: int
+    duration_s: int
+
+@dataclass(frozen=True)
+class PlaylistAnalysis:               # SK-05 step 5; deterministic (NFR-10)
+    video_count: int
+    total_duration_s: int
+    shortest_s: int
+    longest_s: int
+    mean_s: int
+    median_s: int
+    channels: tuple[ShareCount, ...]
+    languages: tuple[ShareCount, ...]
+    checks_passed: int
+    checks_total: int
+    summary: str
 ```
 
 **Proposal state:** Proposal content is immutable. Mutable lifecycle state (`proposed`, `creating`, `created`, `partially-created`, `cancelled`, `superseded`, `expired`) is held separately by the proposal store, not inside the frozen `PlaylistProposal`. This avoids changing the proposal whose digest is being verified. The digest covers every field except `proposal_id`, `digest`, and `expires_at`, serialized canonically (sorted keys, UTF-8 JSON). A new proposal from the same owner marks that owner's earlier open proposals `superseded`.
@@ -490,8 +511,8 @@ Error envelope:
 | `find_similar_channels`         | `channel_ref: str`, `n: int=10` (1..50)                                | `results: [{channel_id,title,score,reason}]`                                     | Similarity           | Yes             |
 | `recommend_videos`              | `n: int=10` (1..50), `filters?: {max_duration_s?, language?}`          | `results: [{video_id,title,channel,score,reason}]`                               | Recommendation       | Yes             |
 | `analyse_engagement`            | `periods?: [{start,end}]` (max 2, ISO dates)                           | `report`                                                                         | Analysis             | Yes             |
-| `propose_playlist`              | `topic,total_duration_s,max_video_s,language?,allow_unknown_language?,seed_video_ids?` (1..50) | `proposal: {proposal_id,videos[],total_duration_s,checks[],unknown_language[],seed_video_ids[],skipped_seeds[],write_cost,expires_at}` | Playlist             | Yes (no writes) |
-| `create_playlist_from_proposal` | `proposal_id: str`                                                     | `playlist_id,url,added[],failed[]`                                               | Playlist             | **No**          |
+| `propose_playlist`              | `topic,total_duration_s,max_video_s,language?,allow_unknown_language?,seed_video_ids?` (1..50) | `proposal: {proposal_id,videos[],total_duration_s,checks[],unknown_language[],seed_video_ids[],skipped_seeds[],write_cost,expires_at,analysis}` | Playlist             | Yes (no writes) |
+| `create_playlist_from_proposal` | `proposal_id: str`                                                     | `playlist_id,url,added[],failed[],analysis`                                      | Playlist             | **No**          |
 | `cancel_playlist_proposal`      | `proposal_id: str`                                                     | `cancelled: true`                                                                | Playlist             | Yes             |
 | `get_video_details`             | `video_ref: str`                                                       | `video`                                                                          | Provider via service | Yes             |
 | `auth_status`                   | None                                                                   | `state,scopes`                                                                   | Provider             | Yes             |
@@ -561,6 +582,7 @@ Google API reason mapping occurs only in `providers/live.py`. Services and MCP t
 | 2026-11-29 | Fixed library read limits (200 likes, 200 subscriptions, 20 playlists × 50 items); `LIBRARY_READ_COST = 58`; `Library.truncated` flag | All three members | `docs/adr/0003-quota-and-cache.md` |
 | 2026-12-02 | Stage 2 sync: module layout matches the code (`recommendation.py`, `mcp/tools.py`, `scripts/`); library read limits and `Library.truncated` implemented in `providers/live.py`; UML diagrams in `System_Design.md`; ADRs renumbered `0001`-`0011` | Pending review | `docs/adr/README.md` |
 | 2026-12-03 | Optional `seed_video_ids` on `PlaylistConstraints` and `propose_playlist` (one `videos.list`, 2 G, no search); `skipped_seeds` on `PlaylistProposal` | Pending review | #64, `docs/adr/0012-seeded-playlist-proposals.md` |
+| 2026-12-03 | `PlaylistAnalysis` (durations, channels, languages, checks, one-line summary) from the pure `analyse_playlist()`; returned by `propose_playlist` and on `CreatedPlaylist.analysis` | Pending review | #65 |
 
 ### Change Process
 

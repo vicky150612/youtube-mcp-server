@@ -20,6 +20,8 @@ __all__ = [
     "ConstraintCheck",
     "PlaylistProposal",
     "CreatedPlaylist",
+    "ShareCount",
+    "PlaylistAnalysis",
 ]
 
 Privacy = Literal["private", "unlisted", "public"]
@@ -75,8 +77,35 @@ class PlaylistProposal:
 
 
 @dataclass(frozen=True)
+class ShareCount:
+    """How many videos (and how much time) one channel or language contributes."""
+
+    name: str  # channel title, or language code ("unknown" when missing)
+    videos: int
+    duration_s: int
+
+
+@dataclass(frozen=True)
+class PlaylistAnalysis:
+    """Short, deterministic analysis of a playlist's videos (SK-05 step 5, NFR-10)."""
+
+    video_count: int
+    total_duration_s: int
+    shortest_s: int
+    longest_s: int
+    mean_s: int  # rounded to whole seconds
+    median_s: int  # rounded to whole seconds
+    channels: tuple[ShareCount, ...]  # most videos first, then name
+    languages: tuple[ShareCount, ...]  # most videos first, then code
+    checks_passed: int
+    checks_total: int
+    summary: str  # one-line plain-text version of the above
+
+
+@dataclass(frozen=True)
 class CreatedPlaylist:
     playlist_id: str
     url: str
     added: tuple[str, ...]  # video IDs
     failed: tuple[str, ...]  # video IDs
+    analysis: PlaylistAnalysis | None = None  # of the videos actually added

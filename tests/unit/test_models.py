@@ -60,7 +60,7 @@ def make_proposal(**overrides):
 def test_every_exported_model_is_a_frozen_dataclass():
     exported = [getattr(models, name) for name in models.__all__]
     classes = [obj for obj in exported if isinstance(obj, type) and dataclasses.is_dataclass(obj)]
-    assert len(classes) == 24
+    assert len(classes) == 26
     for cls in classes:
         assert cls.__dataclass_params__.frozen, cls.__name__
 
