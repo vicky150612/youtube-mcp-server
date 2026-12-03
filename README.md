@@ -42,6 +42,7 @@ Google credentials and uses no quota.
 | [`brain-refine`](skills/brain-refine/SKILL.md) | file notes in PARA, merge duplicates, fix links | `scripts/brain_audit.py` |
 | [`brain-query`](skills/brain-query/SKILL.md) | answer from the Brain with citations; draft ADRs | `scripts/brain_search.py` |
 | [`local-check`](skills/local-check/SKILL.md) | confirm the project works on this machine | `scripts/local_check.py` |
+| [`video-to-playlist`](skills/video-to-playlist/SKILL.md) | summarise a video, find similar ones, propose and (after confirmation) create a playlist, show an analysis | MCP tools |
 
 Tests live in `tests/unit`, `tests/integration` and `tests/e2e`, and each test
 is marked by its directory, so `python -m pytest -m unit` runs only unit tests.
