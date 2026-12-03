@@ -10,7 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["httpx>=0.28,<1", "keyring>=25,<26", "mcp>=2,<3", "platformdirs>=4,<5", "tzdata"]
 
 [project.optional-dependencies]
-dev = ["build>=1,<2", "pytest>=8,<10", "ruff>=0.12,<1", "PyYAML>=6,<7"]
+dev = ["build>=1,<2", "pytest>=8,<10", "pytest-cov>=7,<8", "ruff>=0.12,<1", "PyYAML>=6,<7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -25,6 +25,17 @@ markers = [
     "integration: component tests using fixtures (tests/integration)",
     "e2e: MCP client workflows (tests/e2e)",
 ]
+
+[tool.coverage.run]
+# Measured in CI with `pytest --cov` (#75, TQ-01, NFR-08). Plain `pytest` stays fast.
+source = ["youtube_mcp"]
+branch = true
+
+[tool.coverage.report]
+# Proposed threshold (line + branch); measured 90% on 2026-12-03. Change only in review.
+fail_under = 85
+skip_covered = true
+show_missing = true
 
 [tool.ruff]
 target-version = "py312"
