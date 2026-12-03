@@ -719,7 +719,7 @@ flowchart LR
         refine[brain-refine SK-02]
         query[brain-query SK-03]
         lc[local-check SK-04]
-        v2p["video-to-playlist SK-05 (Stage 3)"]
+        v2p["video-to-playlist SK-05"]
     end
     subgraph Brain["brain/ PARA vault"]
         idx[index.md]
@@ -740,7 +740,7 @@ flowchart LR
     query -- drafts --> adr[docs/adr/*.md]
     lc -- runs --> check
     check -- starts --> fixture[fixture-mode MCP server]
-    v2p -- calls MCP tools --> mcpserver[MCP server FR-01, FR-05]
+    v2p -- "get_video_details, find_similar_videos, propose_playlist (seeds), create, analysis" --> mcpserver[MCP server FR-01, FR-05]
     vd -. CI gate .-> Brain & Skills
 ```
 
