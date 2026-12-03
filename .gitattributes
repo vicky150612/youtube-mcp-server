@@ -1,0 +1,14 @@
+# Store text files with LF line endings so CI's `git diff-tree --check`
+# whitespace step passes on every platform. Windows checkouts may still use
+# CRLF in the working tree (core.autocrlf); the index stays LF.
+* text=auto eol=lf
+
+# Binary assets (none yet; listed so future additions are not normalised)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.sqlite binary
+*.db binary
