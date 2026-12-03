@@ -19,13 +19,13 @@ architecture and design documentation, diagrams, the `brain-refine` and
 team's Stage 2 brief adds ADRs that cite Brain notes and an updated vault with
 a Stage 2 review note.
 
-## Deliverables (2026-12-02, branch `stage-2-design`, not yet reviewed)
+## Deliverables (reviewed and merged in PR #49 on 2026-12-02; tag `v0.2.0`)
 
 | Deliverable | Status | Evidence |
 | --- | --- | --- |
-| Design doc with UML diagrams | Drafted | [[docs/architecture/System_Design]]: 14 Mermaid diagrams (context, layers, deployment, two class diagrams, ER, five sequence diagrams, activity, state, skills), all rendered with Mermaid 11.4.1 |
+| Design doc with UML diagrams | Done | [[docs/architecture/System_Design]]: 14 Mermaid diagrams (context, layers, deployment, two class diagrams, ER, five sequence diagrams, activity, state, skills), all rendered with Mermaid 11.4.1 |
 | Interface plan synced with the code | Done | [[docs/architecture/Architecture_and_Interface_Plan]] (Stage 2 sync row) |
-| ADRs citing distilled notes | 11 ADRs | `docs/adr/README.md`. 0001-0003 accepted; 0004-0011 proposed and need team acceptance |
+| ADRs citing distilled notes | 11 ADRs, all accepted | `docs/adr/README.md`. 0004-0011 accepted in PR #61; ADR-0009 is tools-only |
 | `brain-refine` (SK-02) | Done and evaluated | `skills/brain-refine/SKILL.md`, `scripts/brain_audit.py`, seeded vault evaluation |
 | `brain-query` (SK-03) | Done and evaluated | `skills/brain-query/SKILL.md`, `scripts/brain_search.py`, ADR-0005 draft |
 | `local-check` (SK-04) | Five-step version, evaluated | `skills/local-check/SKILL.md`, `scripts/local_check.py`, FAIL-path tests |
@@ -33,14 +33,16 @@ a Stage 2 review note.
 | Supporting SE/TQ docs | Done | `docs/development-plan.md`, `docs/traceability.md`, `docs/api/tools.md`, `docs/testing/README.md`, `CHANGELOG.md` |
 | Library read limits (carried over from Stage 1) | Implemented | `providers/live.py`; defect D-03 with regression tests |
 
-## Still to do before submission
+## Follow-ups (status 2026-12-03)
 
-- Open one GitHub issue per deliverable, split the branch into small PRs, and
-  get at least one review on each (see
-  [[brain/areas/engineering/review-and-branching]]).
-- The team accepts or amends ADRs 0004-0011 and decides ADR-0009 (MCP
-  resources).
-- Tag `v0.1.0` and `v0.2.0` after merge.
+- Done: PR #49 reviewed and merged; ADRs 0004-0011 accepted (PR #61); tags
+  `v0.1.0` and `v0.2.0` created; `.gitattributes` added so the index stores
+  LF line endings.
+- Stage 2 issues were opened and then deleted by repository-owner decision;
+  [[docs/traceability]] links PR #49 directly. Stage 3 work uses issues again
+  (see [[brain/areas/engineering/review-and-branching]]).
+- Open: the repository owner adds the `YOUTUBE_LIVE_SMOKE_API_KEY` secret so
+  the weekly `live.yml` run can pass.
 
 ## Related notes
 
