@@ -93,6 +93,22 @@ Negative tests (TQ-04) and quota rejection (TQ-06) are mapped test by test in
 [traceability.md](../traceability.md#testing-requirements). Fixtures in
 `tests/fixtures/` are synthetic and include prompt-injection titles.
 
+## Negative and security test review (TQ-04, #77)
+
+Reviewed 2026-12-03 against TQ-04 and the security-testing list. "Covered"
+names the existing tests; "Added" names the tests written in #77.
+
+| Area | Before the review | Gap | Added |
+| --- | --- | --- | --- |
+| OAuth scopes | read-only first, no escalation, unexpected scope rejected (`test_oauth_flow.py`) | nothing proved that no other scope is requested anywhere | `tests/unit/test_security_gaps.py::test_only_the_two_minimum_youtube_scopes_exist` |
+| Token storage | refresh token only in the OS store, user-only file store, never logged (`test_oauth_flow.py`, `test_oauth.py`) | none | - |
+| Secrets | gitleaks history scan in CI; `.gitignore` test | no offline check of the working tree | `test_no_secrets_in_repository_text` (Google key, access/refresh token, client secret, private key patterns) |
+| Input validation | `test_validation.py`; invalid input over MCP gives `invalid_input` with no provider calls | **defect D-05**: the MCP SDK coerced `"5"`, `true`, `2.0` to integers and `"yes"`, `"on"`, `1` to `true` before validation, so `allow_unknown_language="yes"` opted in | strict argument types in `mcp/tools.py`; `tests/e2e/test_strict_arguments.py` (11 rejected cases, schema types) |
+| Prompt injection | injection titles never write (`test_playlist_creation.py`, `test_workflows.py`, `test_video_to_playlist.py`) | no test that a title with newlines or Unicode line separators cannot add lines (a fake video, a fake "confirmed") to the confirmation question | `test_titles_cannot_add_lines_to_the_confirmation_question` (4 cases), `test_long_titles_are_truncated_in_the_question` |
+| Personal data | synthetic fixtures; envelopes carry only safe fields (`test_errors.py`, `test_schemas.py`) | no test that the proposal owner is a one-way fingerprint, or that fixtures hold no email addresses | `test_account_fingerprint_is_a_hash_not_the_channel_id`, `test_fixtures_contain_no_email_addresses_or_real_accounts` |
+| Rate limiting | retry once then `rate_limited` (`test_live_mapping.py`, `test_provider.py`); quota exhaustion stops writes | rate limiting in the middle of playlist creation was untested | `test_playlist_creation.py::test_rate_limit_mid_creation_stops_adding_and_reports_rest_as_failed` |
+| Quota (TQ-06) | over budget makes no calls for every service | seeded proposals (new in #64) | added in #66 and #70 |
+
 ## Skill evaluations (TQ-07)
 
 Each row is one evaluation run. Re-run every skill before each stage
@@ -118,6 +134,7 @@ submission and add new rows; never edit old rows.
 | D-02 | 2026-11-29 | MCP tools returned no structured content with `mcp` 2.3.0 (`-> dict`) | Return `dict[str, Any]` | `scripts/smoke_mcp.py` in CI; `tests/e2e/test_server.py` |
 | D-03 | 2026-12-02 | `LiveProvider.get_library()` read without limits and never set `Library.truncated`, despite ADR-0003 and the plan; the field did not exist, and services read it with `getattr` | Added the field and the four limit constants, capped paging, and a 58-unit pre-check | `tests/integration/test_live_library.py::test_large_library_stops_at_read_limits_and_sets_truncated`, `::test_library_pre_check_rejects_before_any_request` |
 | D-04 | 2026-12-02 | `local-check` reported 3 steps instead of the 5 that SK-04 requires, and had no FAIL-path test | Rewrote `scripts/local_check.py` with five reported steps | `tests/unit/test_local_check.py` |
+| D-05 | 2026-12-03 | MCP tool arguments were coerced by the SDK before validation: `n="5"`, `n=true` and `total_duration_s=600.0` were accepted, and `allow_unknown_language="yes"` (or `"on"`, `1`) opted in to unknown-language videos, bypassing `validation.playlist_constraints` (found in the #77 review; GitHub `defect` issue still to open) | `StrictInt` and `StrictBool` argument types in `mcp/tools.py` | `tests/e2e/test_strict_arguments.py` |
 
 Open a GitHub issue labelled `defect` for each new defect and link its
 regression test here.

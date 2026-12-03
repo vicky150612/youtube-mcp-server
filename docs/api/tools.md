@@ -6,6 +6,10 @@ contracts come from `src/youtube_mcp/mcp/tools.py` and
 [README](../../README.md) and [provider.md](provider.md). For the design, see
 [System_Design.md](../architecture/System_Design.md).
 
+Integer and boolean arguments must be real JSON integers and booleans.
+Values such as `"5"`, `2.0`, `"yes"` or `1` for a boolean are rejected by the
+MCP layer before any validation or provider call (defect D-05).
+
 ## Connecting a client
 
 The server speaks MCP (protocol `2026-07-28`) over stdio. Register it with

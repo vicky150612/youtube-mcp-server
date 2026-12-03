@@ -5,6 +5,10 @@ Every read-only tool declares ``readOnlyHint``; ``create_playlist_from_proposal`
 does not. Playlist creation is confirmed only through MCP elicitation bound to the
 exact stored proposal: the question shown to the user embeds the proposal's
 digest, and the SDK accepts an answer only for the exact question it was asked.
+
+Integer and boolean arguments use pydantic's strict types, so the SDK cannot coerce
+``"5"``, ``true`` or ``2.0`` into an integer, or ``"yes"`` into ``true``, before
+``validation`` sees them (defect D-05).
 """
 
 from dataclasses import asdict, is_dataclass
@@ -15,7 +19,7 @@ from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.resolve import Elicit, Resolve
 from mcp.server.elicitation import AcceptedElicitation, ElicitationResult
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from youtube_mcp.errors import AppError, ConfirmationError, ValidationError
 from youtube_mcp.mcp import schemas
@@ -100,7 +104,7 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
     playlists = PlaylistService(provider, quota, clock, ProposalStore())
 
     @server.tool(annotations=READ_ONLY)
-    def find_similar_videos(video_ref: str, n: int = 10) -> dict[str, Any]:
+    def find_similar_videos(video_ref: str, n: StrictInt = 10) -> dict[str, Any]:
         """Find videos similar to a video ID, watch URL, youtu.be URL or Shorts URL (FR-01)."""
         def action():
             results = similarity.similar_videos(validation.video_id(video_ref), validation.count(n))
@@ -108,7 +112,7 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
         return schemas.run_tool("find_similar_videos", action, "Similar videos ranked by score.")
 
     @server.tool(annotations=READ_ONLY)
-    def find_similar_channels(channel_ref: str, n: int = 10) -> dict[str, Any]:
+    def find_similar_channels(channel_ref: str, n: StrictInt = 10) -> dict[str, Any]:
         """Find channels similar to a channel URL, @handle or UC channel ID (FR-02)."""
         def action():
             results = similarity.similar_channels(
@@ -118,7 +122,8 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
         return schemas.run_tool("find_similar_channels", action, "Similar channels ranked by score.")
 
     @server.tool(annotations=READ_ONLY)
-    def recommend_videos(n: int = 10, filters: dict[str, Any] | None = None) -> dict[str, Any]:
+    def recommend_videos(n: StrictInt = 10,
+                         filters: dict[str, Any] | None = None) -> dict[str, Any]:
         """Recommend videos from your liked videos, subscriptions and playlists (FR-03).
 
         filters: optional {"max_duration_s": seconds, "language": ISO 639 code}.
@@ -142,9 +147,9 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
         return schemas.run_tool("analyse_engagement", action, "Engagement report.")
 
     @server.tool(annotations=READ_ONLY)
-    def propose_playlist(topic: str, total_duration_s: int, max_video_s: int,
+    def propose_playlist(topic: str, total_duration_s: StrictInt, max_video_s: StrictInt,
                          language: str | None = None,
-                         allow_unknown_language: bool = False,
+                         allow_unknown_language: StrictBool = False,
                          seed_video_ids: list[str] | None = None) -> dict[str, Any]:
         """Propose a playlist for a topic and duration limits; makes no changes (FR-05).
 
