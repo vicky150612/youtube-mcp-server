@@ -43,6 +43,7 @@ The repository owner sets it up once:
 | Date | Trigger | Result |
 | --- | --- | --- |
 | 2026-11-30 | schedule | FAIL: secret missing |
+| 2026-12-03 | manual (`workflow_dispatch`) on `e4a3da5` | PASS: secret added; live search and public metadata retrieval |
 
 ## Test layers
 

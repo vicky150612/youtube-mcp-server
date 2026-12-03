@@ -41,8 +41,8 @@ a Stage 2 review note.
 - Stage 2 issues were opened and then deleted by repository-owner decision;
   [[docs/traceability]] links PR #49 directly. Stage 3 work uses issues again
   (see [[brain/areas/engineering/review-and-branching]]).
-- Open: the repository owner adds the `YOUTUBE_LIVE_SMOKE_API_KEY` secret so
-  the weekly `live.yml` run can pass.
+- Done: the `YOUTUBE_LIVE_SMOKE_API_KEY` secret was added and the manual
+  `live.yml` run passed on 2026-12-03.
 
 ## Related notes
 

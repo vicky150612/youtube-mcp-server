@@ -99,7 +99,7 @@ change before merge.
 | Tags `v0.1.0` and `v0.2.0` | Done |
 | Stage 2 issues | Opened and then deleted by repository-owner decision; traceability links PR #49 directly. Stage 3 work uses issues again |
 | `.gitattributes` and line-ending normalisation | Done in the Stage 2 follow-up PR |
-| `YOUTUBE_LIVE_SMOKE_API_KEY` secret and a passing `live.yml` run | Open: needs the repository owner (see [docs/testing/README.md](../testing/README.md#live-smoke-workflow)) |
+| `YOUTUBE_LIVE_SMOKE_API_KEY` secret and a passing `live.yml` run | Done: secret added; manual run on 2026-12-03 passed (see [docs/testing/README.md](../testing/README.md#live-smoke-workflow)) |
 
 ## Dated skill evaluations (TQ-07)
 
