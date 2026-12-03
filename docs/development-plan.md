@@ -1,7 +1,6 @@
 # Development Plan and Task Breakdown
 
-**Requirement:** SE-04. **Status:** Stage 2 draft for team review,
-2026-12-02. The SRS (`YT-MCP-SRS.pdf` v1.0) is the requirements authority;
+**Requirement:** SE-04. **Status:** Stage 3 split proposed, 2026-12-03. The SRS (`YT-MCP-SRS.pdf` v1.0) is the requirements authority;
 stage deliverables come from `SDLC_and_Workflow.pdf` section 7.
 
 ## Team and ownership
@@ -36,7 +35,7 @@ In summary:
 | --- | --- | --- |
 | 1 Requirements | SRS, PARA vault with index and log, at least 10 `brain-ingest` notes, AGENTS.md, repo and CI skeleton | Done (see `docs/stage-reviews/stage-1-review.md`); tag `v0.1.0` created |
 | 2 Design | Architecture and design docs, diagrams, `brain-refine`, `brain-query`, first `local-check` | Done (merged in PR #49; ADRs 0004-0011 accepted 2026-12-02) |
-| 3 Testing and CI | CI plan and results, `video-to-playlist` with test results, defect log with regression tests, review note | Planned |
+| 3 Testing and CI | CI plan and results, `video-to-playlist` with test results, defect log with regression tests, review note | In progress (task split below) |
 | 4 Review | Live demo of FRs in a client, product skill end to end, `local-check` and `brain-query` live, a requirement walked from note to ADR, code and test, final tag | Planned |
 
 ## Stage 2 task breakdown
@@ -59,17 +58,72 @@ Stage 2 issues were deleted; link the merged PR directly from
 | Decide ADR-0009 (MCP resources) | Accepted ADR-0009: tools-only | NFR-09 | All |
 | Tag `v0.1.0` (Stage 1) and `v0.2.0` (Stage 2) after merge | Git tags v0.1.0 and v0.2.0 | Release rule | Repository owner |
 
-## Stage 3 task breakdown (planned)
+## Stage 3 task breakdown
 
-| Task | Requirement |
-| --- | --- |
-| Decide OD-04 (summary source: metadata or user-supplied transcript) and OD-02 (demo client) as ADRs | SK-05, NFR-09 |
-| `video-to-playlist` skill: summarise, FR-01, propose, confirm, FR-05, analysis, with fixture e2e test | SK-05 |
-| CI plan and results document; coverage report | TQ-05, Stage 3 |
-| Defect log with a regression test per significant defect | TQ-08 |
-| Negative-test gap review against TQ-04 and the security testing table | TQ-04 |
-| Dependency lock or constraints file | NFR-08 |
-| Stage 3 review note and skill evaluations | SB-02, TQ-07 |
+**Stage goal (SDLC section 7):** a continuous testing and CI plan with
+results, the `video-to-playlist` skill (SK-05) with test results, a defect
+log with regression tests, and the Stage 3 review note. Tag `v0.3.0` at the
+end. Split proposed on 2026-12-03. Each row has a GitHub issue (#63 to #79);
+link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
+
+### Gaps found in the current code
+
+- **SK-05 steps 2 to 3 do not connect.** `propose_playlist` builds candidates
+  from a topic search only (`PlaylistService.propose`), so it cannot turn the
+  FR-01 results for a seed video into a proposal.
+- **SK-05 step 5 has no source.** No tool returns a short analysis of a
+  proposed or created playlist.
+- **OD-04 and OD-02 are still open.** SK-05 step 1 needs a decided, compliant
+  summary source (NFR-01), and Stage 4 needs a demo client with elicitation
+  support (NFR-09, FR-05).
+
+### Shashank Peddi (`vicky150612`): server support for SK-05
+
+| Issue and task | Output | Requirement |
+| --- | --- | --- |
+| #63 ADR-0012: build a proposal from seed videos | `docs/adr/0012-*.md` citing a distilled note | SE-03, SK-05 |
+| #64 Optional `seed_video_ids` (at most 50, validated) on `propose_playlist`: candidates come from one `videos.list` call instead of a search; same constraints, quota pre-check, proposal binding and confirmation | `services/playlist.py`, `services/validation.py`, `mcp/tools.py` | FR-05, SK-05, NFR-02, NFR-04 |
+| #65 Playlist analysis for SK-05 step 5 (total and spread of durations, channels, languages, checks) in the proposal and create results | same files, `docs/api/tools.md` | SK-05, FR-05 |
+| #66 Unit and integration tests: over budget makes no calls, private or deleted seeds skipped, impossible constraints, seeds with injection titles still need confirmation | `tests/unit/`, `tests/integration/` | TQ-01, TQ-02, TQ-04, TQ-06 |
+| #67 Release: tag `v0.3.0` and add the CHANGELOG section after the Stage 3 merge | Git tag, `CHANGELOG.md` | Release rule |
+
+### Saketh Kumar Reddy Chagari (`ChadDadChag`): the skill and the Brain
+
+| Issue and task | Output | Requirement |
+| --- | --- | --- |
+| #68 ADR-0013: OD-04, summary source (proposed: metadata only, no transcripts or scraping) | `docs/adr/0013-*.md` | SE-03, SK-05, NFR-01 |
+| #69 `video-to-playlist` skill: summarise from `get_video_details`, `find_similar_videos`, `propose_playlist` with seeds, confirm, `create_playlist_from_proposal`, analysis. It cites Brain notes and never skips confirmation | `skills/video-to-playlist/SKILL.md` | SK-05, SB-03 |
+| #70 End-to-end test of all five steps through an MCP client on fixtures: accept, decline, no elicitation, injection title, over budget | `tests/e2e/` | SK-05, TQ-03, NFR-04 |
+| #71 Skill evaluations: SK-05 and a re-run of SK-01 to SK-04, dated | `docs/testing/README.md` | TQ-07 |
+| #72 Brain: Stage 3 project note, SK-05 AI-session note, archive the Stage 2 note, update the index; traceability rows for SK-05 | `brain/`, `docs/traceability.md` | SB-01, SB-02, AIP-03, SE-05 |
+
+### Jithamanyu (`Jithamanyu404`): CI and testing
+
+| Issue and task | Output | Requirement |
+| --- | --- | --- |
+| #73 ADR-0014: OD-02, the demo client (must support MCP elicitation) | `docs/adr/0014-*.md` | SE-03, NFR-09 |
+| #74 CI plan and results: what runs where and when, gates, the live budget, and a results table from real runs | `docs/testing/ci-plan.md` | TQ-05, Stage 3 |
+| #75 Coverage with `pytest-cov` in CI, with an agreed threshold and the report uploaded as an artifact | `pyproject.toml`, `.github/workflows/ci.yml` | TQ-01, NFR-08 |
+| #76 Dependency constraints or lock file, used by CI and `live.yml` | `constraints.txt` (or equivalent), workflows | NFR-08 |
+| #77 TQ-04 and security-testing gap review (scopes, token storage, secrets, input validation, personal data, rate limiting), with the missing negative tests added | `tests/`, `docs/traceability.md` | TQ-04, NFR-03, NFR-05 |
+| #78 Stage 4 preparation: `local-check` on a second machine, re-authorisation check (7-day tokens), weekly live smoke results logged | `docs/testing/README.md` | SK-04, NFR-03 |
+
+### Shared
+
+- Every member logs any defect they find as a `defect` issue with a
+  regression test (TQ-08), authors at least one Brain note (SB-06), and
+  reviews another member's PRs.
+- The Stage 3 review note (`docs/stage-reviews/stage-3-review.md`, #79) is
+  written together at the end.
+
+### Order
+
+1. ADR-0012 and ADR-0013 first; agree the `seed_video_ids` interface in the
+   ADR-0012 PR so the skill can be drafted against fixtures in parallel.
+2. Seeded proposals and analysis, then the skill and its e2e test.
+3. CI plan, coverage, constraints and the negative-test review run in
+   parallel with steps 1 and 2.
+4. Skill evaluations, Brain updates, the review note, then tag `v0.3.0`.
 
 ## Stage 4 task breakdown (planned)
 
