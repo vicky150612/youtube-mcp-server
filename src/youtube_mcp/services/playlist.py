@@ -5,6 +5,8 @@ SHA-256 digest of its canonical content, the owner's account fingerprint and a
 15-minute expiry. Lifecycle state lives separately in ``ProposalStore`` so the
 content whose digest is verified never changes. Candidates are scored with the
 shared ``score_video``; untrusted metadata never influences anything but ranking.
+With ``seed_video_ids`` (ADR-0012) candidates come from one ``videos.list`` call on
+the seeds, in the order given, instead of a topic search.
 
 Creation follows the plan's step order (Section 3): load, reject bad state, verify
 digest, write-quota pre-check, write scope, explicit confirmation, then mark
@@ -153,18 +155,34 @@ class PlaylistService:
         if c.max_video_s > c.total_duration_s:
             raise ConstraintError("The maximum video length cannot exceed the total duration.")
         with self.quota.tool_scope():
-            self.quota.check(total_cost(self.quota, {
-                "channels.list": 1, "videos.list": CANDIDATE_BATCHES, "search.list": 2,
-            }))
-            owner = self.provider.account_fingerprint()
-            terms = keywords(tokens(c.topic), 6) or tokens(c.topic)
-            ids = search_candidates(
-                lambda q, pages: self.provider.search_videos(
-                    q, max_results=SEARCH_RESULTS, pages=pages),
-                [build_query(terms)], set(),
-            )
-            candidates = self.provider.get_videos(ids) if ids else []
-        selected, unknown = self._select(c, candidates)
+            if c.seed_video_ids:
+                self.quota.check(total_cost(self.quota, {"channels.list": 1, "videos.list": 1}))
+                owner = self.provider.account_fingerprint()
+                found = {v.video_id: v for v in self.provider.get_videos(list(c.seed_video_ids))}
+            else:
+                self.quota.check(total_cost(self.quota, {
+                    "channels.list": 1, "videos.list": CANDIDATE_BATCHES, "search.list": 2,
+                }))
+                owner = self.provider.account_fingerprint()
+                terms = keywords(tokens(c.topic), 6) or tokens(c.topic)
+                ids = search_candidates(
+                    lambda q, pages: self.provider.search_videos(
+                        q, max_results=SEARCH_RESULTS, pages=pages),
+                    [build_query(terms)], set(),
+                )
+                candidates = self.provider.get_videos(ids) if ids else []
+        if c.seed_video_ids:
+            ordered, skipped = [], []
+            for key in c.seed_video_ids:
+                video = found.get(key)
+                if video is not None and self._eligible(c, video):
+                    ordered.append(video)
+                else:
+                    skipped.append(key)  # private, deleted, unknown duration, too long, language
+            selected, unknown = self._fill(c, ordered, seeded=True)
+        else:
+            skipped = []
+            selected, unknown = self._select(c, candidates)
         total = sum(v.duration_s for v in selected)
         proposal = PlaylistProposal(
             proposal_id=secrets.token_urlsafe(ID_BYTES),
@@ -177,6 +195,7 @@ class PlaylistService:
             unknown_language=tuple(unknown),
             write_cost=WRITE_UNITS * (1 + len(selected)),
             expires_at=self.clock.now() + PROPOSAL_TTL,
+            skipped_seeds=tuple(skipped),
         )
         proposal = replace(proposal, digest=proposal_digest(proposal))
         self.store.add(proposal)
@@ -197,21 +216,30 @@ class PlaylistService:
         unique = {v.video_id: v for v in candidates if self._eligible(c, v)}
         ranked = rank([ScoredVideo(v, *score_video(topic, v)) for v in unique.values()],
                       lambda s: s.video.video_id)
+        return self._fill(c, [item.video for item in ranked])
+
+    @staticmethod
+    def _fill(c: PlaylistConstraints, ordered: list[Video], *, seeded: bool = False):
+        """Greedily take ``ordered`` videos up to the target within the tolerance."""
         lower = c.total_duration_s * (1 - c.tolerance)
         upper = c.total_duration_s * (1 + c.tolerance)
         selected, total = [], 0
-        for item in ranked:
+        for video in ordered:
             if total >= c.total_duration_s:
                 break
-            if total + item.video.duration_s <= upper:
-                selected.append(item.video)
-                total += item.video.duration_s
+            if total + video.duration_s <= upper:
+                selected.append(video)
+                total += video.duration_s
         if total < lower:
+            source = "among the seed videos" if seeded else "for this topic"
+            hint = ("Add more seed videos, lower the total duration, raise the maximum video "
+                    "length, or allow unknown-language videos." if seeded else
+                    "Broaden the topic, lower the total duration, raise the maximum video length, "
+                    "or allow unknown-language videos.")
             raise ConstraintError(
-                f"Only {format_duration(total)} of suitable videos were found for this topic; "
+                f"Only {format_duration(total)} of suitable videos were found {source}; "
                 f"the target is {format_duration(c.total_duration_s)} (within 10%).",
-                "Broaden the topic, lower the total duration, raise the maximum video length, "
-                "or allow unknown-language videos.",
+                hint,
             )
         unknown = [v.video_id for v in selected if v.language is None]
         return selected, unknown

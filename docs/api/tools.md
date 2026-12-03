@@ -102,7 +102,7 @@ library read made counts a lower bound.
 **Quota:** 59 G (library read plus categories).
 **Errors:** `invalid_input`, `auth_required`, `over_budget`.
 
-### `propose_playlist(topic, total_duration_s, max_video_s, language=None, allow_unknown_language=False)` (FR-05, makes no changes)
+### `propose_playlist(topic, total_duration_s, max_video_s, language=None, allow_unknown_language=False, seed_video_ids=None)` (FR-05, makes no changes)
 
 | Parameter | Type | Rules |
 | --- | --- | --- |
@@ -111,12 +111,20 @@ library read made counts a lower bound.
 | `max_video_s` | integer | at least 60 and at most `total_duration_s` |
 | `language` | string | optional language code, such as `en` |
 | `allow_unknown_language` | boolean | include videos with no language metadata (they are flagged) |
+| `seed_video_ids` | list of strings | optional, 1 to 50 video IDs or watch, `youtu.be` or Shorts URLs, such as the `find_similar_videos` results; duplicates are dropped |
 
-**Data:** `proposal: {proposal_id, videos[{video_id, title, channel, duration_s, language}], total_duration_s, checks[{name, passed, detail}], unknown_language[], write_cost, expires_at}`.
+**Data:** `proposal: {proposal_id, videos[{video_id, title, channel, duration_s, language}], total_duration_s, checks[{name, passed, detail}], unknown_language[], seed_video_ids[], skipped_seeds[], write_cost, expires_at}`.
 The total is within ±10% of the request
 ([ADR-0008](../adr/0008-playlist-tolerance-and-language.md)). The proposal
 expires after 15 minutes, and a newer proposal supersedes it.
-**Quota:** 3 G + 2 S.
+
+Without seeds, candidates come from a topic search. With `seed_video_ids`
+([ADR-0012](../adr/0012-seeded-playlist-proposals.md)), candidates are the
+seed videos only, read with one `videos.list` call and taken in the order
+given; no search is made and `topic` is used only as the playlist title.
+Private, deleted, unavailable, unknown-duration, too-long or wrong-language
+seeds are listed in `skipped_seeds` rather than failing the call.
+**Quota:** 3 G + 2 S; with `seed_video_ids`, 2 G and no search.
 **Errors:** `invalid_input`, `impossible_constraints` (with an explanation),
 `auth_required`, `over_budget`.
 

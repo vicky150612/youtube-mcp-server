@@ -63,7 +63,7 @@ tokens outside the repository.
 | `find_similar_channels(channel_ref, n=10)` | FR-02 | No |
 | `recommend_videos(n=10, filters?)` | FR-03 | No |
 | `analyse_engagement(periods?)` | FR-04 | No |
-| `propose_playlist(topic, total_duration_s, max_video_s, language?, allow_unknown_language?)` | FR-05 | No |
+| `propose_playlist(topic, total_duration_s, max_video_s, language?, allow_unknown_language?, seed_video_ids?)` | FR-05 | No |
 | `create_playlist_from_proposal(proposal_id)` | FR-05 | Yes, after MCP elicitation confirms the exact proposal |
 | `cancel_playlist_proposal(proposal_id)` | FR-05 | No |
 | `get_video_details(video_ref)` | SK-05 | No |

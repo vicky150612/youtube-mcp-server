@@ -47,6 +47,9 @@ class PlaylistConstraints:
     allow_unknown_language: bool = False
     tolerance: float = 0.10
     privacy: Privacy = "private"
+    # Optional seed videos (ADR-0012): when set, candidates come from these IDs (in
+    # this order) instead of a topic search. Part of the proposal digest.
+    seed_video_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -68,6 +71,7 @@ class PlaylistProposal:
     unknown_language: tuple[str, ...]  # video IDs allowed only via allow_unknown_language (flagged)
     write_cost: int
     expires_at: datetime  # creation time + 15 minutes
+    skipped_seeds: tuple[str, ...] = ()  # seed IDs that could not be used (ADR-0012)
 
 
 @dataclass(frozen=True)

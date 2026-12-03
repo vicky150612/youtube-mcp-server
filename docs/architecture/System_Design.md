@@ -309,6 +309,7 @@ classDiagram
         allow_unknown_language
         tolerance = 0.10
         privacy = private
+        seed_video_ids: tuple
     }
     class PlaylistProposal {
         proposal_id (192-bit random)
@@ -318,6 +319,7 @@ classDiagram
         write_cost
         expires_at
         unknown_language: tuple
+        skipped_seeds: tuple
     }
     class ConstraintCheck {
         name

@@ -139,3 +139,25 @@ def test_store_transition_is_atomic():
     store = ProposalStore()
     assert store.get("missing") is None
     assert not store.transition("missing", "proposed", "creating")
+
+
+# Issue #64 (ADR-0012): proposals built from seed videos.
+
+SEEDS = ("Fixture0002", "Fixture0001", "Fixture0007", "Fixture0003")
+
+
+def test_seeded_proposal_uses_one_videos_list_and_no_search(fixture_provider, fake_clock):
+    proposal = service(fixture_provider, fake_clock).propose(
+        constraints(topic="My database mix", seed_video_ids=SEEDS))
+    assert [v.video_id for v in proposal.videos] == ["Fixture0002", "Fixture0001", "Fixture0007"]
+    assert proposal.total_duration_s == 720 and all(c.passed for c in proposal.checks)
+    assert proposal.constraints.seed_video_ids == SEEDS and proposal.skipped_seeds == ()
+    assert [c[0] for c in fixture_provider.calls] == ["account_fingerprint", "get_videos"]
+    assert fixture_provider.calls[1][1] == SEEDS
+
+
+def test_seeded_proposal_digest_covers_the_seed_list(fixture_provider, fake_clock):
+    proposal = service(fixture_provider, fake_clock).propose(constraints(seed_video_ids=SEEDS))
+    other = dataclasses.replace(proposal, constraints=dataclasses.replace(
+        proposal.constraints, seed_video_ids=SEEDS[:3]))
+    assert proposal.digest == proposal_digest(proposal) != proposal_digest(other)

@@ -232,6 +232,7 @@ class PlaylistConstraints:
     allow_unknown_language: bool = False
     tolerance: float = 0.10
     privacy: Literal["private", "unlisted", "public"] = "private"
+    seed_video_ids: tuple[str, ...] = ()   # ADR-0012: up to 50; replaces the topic search when set
 
 @dataclass(frozen=True)
 class ConstraintCheck:
@@ -251,6 +252,7 @@ class PlaylistProposal:
     unknown_language: tuple[str, ...]       # video IDs included only because allow_unknown_language=True (flagged)
     write_cost: int
     expires_at: datetime              # creation time + 15 minutes
+    skipped_seeds: tuple[str, ...] = ()     # seed IDs that could not be used (ADR-0012)
 
 @dataclass(frozen=True)
 class CreatedPlaylist:
@@ -488,7 +490,7 @@ Error envelope:
 | `find_similar_channels`         | `channel_ref: str`, `n: int=10` (1..50)                                | `results: [{channel_id,title,score,reason}]`                                     | Similarity           | Yes             |
 | `recommend_videos`              | `n: int=10` (1..50), `filters?: {max_duration_s?, language?}`          | `results: [{video_id,title,channel,score,reason}]`                               | Recommendation       | Yes             |
 | `analyse_engagement`            | `periods?: [{start,end}]` (max 2, ISO dates)                           | `report`                                                                         | Analysis             | Yes             |
-| `propose_playlist`              | `topic,total_duration_s,max_video_s,language?,allow_unknown_language?` | `proposal: {proposal_id,videos[],total_duration_s,checks[],unknown_language[],write_cost,expires_at}` | Playlist             | Yes (no writes) |
+| `propose_playlist`              | `topic,total_duration_s,max_video_s,language?,allow_unknown_language?,seed_video_ids?` (1..50) | `proposal: {proposal_id,videos[],total_duration_s,checks[],unknown_language[],seed_video_ids[],skipped_seeds[],write_cost,expires_at}` | Playlist             | Yes (no writes) |
 | `create_playlist_from_proposal` | `proposal_id: str`                                                     | `playlist_id,url,added[],failed[]`                                               | Playlist             | **No**          |
 | `cancel_playlist_proposal`      | `proposal_id: str`                                                     | `cancelled: true`                                                                | Playlist             | Yes             |
 | `get_video_details`             | `video_ref: str`                                                       | `video`                                                                          | Provider via service | Yes             |
@@ -558,6 +560,7 @@ Google API reason mapping occurs only in `providers/live.py`. Services and MCP t
 | 2026-11-29 | Architecture finalised. Incremental authorisation in two stages: read (`youtube.readonly`) at sign-in, write (`youtube`) only at playlist creation | All three members | `docs/adr/0002-desktop-oauth-grants.md` |
 | 2026-11-29 | Fixed library read limits (200 likes, 200 subscriptions, 20 playlists × 50 items); `LIBRARY_READ_COST = 58`; `Library.truncated` flag | All three members | `docs/adr/0003-quota-and-cache.md` |
 | 2026-12-02 | Stage 2 sync: module layout matches the code (`recommendation.py`, `mcp/tools.py`, `scripts/`); library read limits and `Library.truncated` implemented in `providers/live.py`; UML diagrams in `System_Design.md`; ADRs renumbered `0001`-`0011` | Pending review | `docs/adr/README.md` |
+| 2026-12-03 | Optional `seed_video_ids` on `PlaylistConstraints` and `propose_playlist` (one `videos.list`, 2 G, no search); `skipped_seeds` on `PlaylistProposal` | Pending review | #64, `docs/adr/0012-seeded-playlist-proposals.md` |
 
 ### Change Process
 

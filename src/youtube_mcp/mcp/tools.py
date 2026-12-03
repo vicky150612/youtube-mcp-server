@@ -144,17 +144,26 @@ def register_tools(server, provider, quota, clock=None) -> PlaylistService:
     @server.tool(annotations=READ_ONLY)
     def propose_playlist(topic: str, total_duration_s: int, max_video_s: int,
                          language: str | None = None,
-                         allow_unknown_language: bool = False) -> dict[str, Any]:
-        """Propose a playlist for a topic and duration limits; makes no changes (FR-05)."""
+                         allow_unknown_language: bool = False,
+                         seed_video_ids: list[str] | None = None) -> dict[str, Any]:
+        """Propose a playlist for a topic and duration limits; makes no changes (FR-05).
+
+        seed_video_ids: optional list of 1 to 50 video IDs or URLs, for example the
+        results of find_similar_videos. When given, the playlist is built from these
+        videos in this order instead of a topic search; the topic is the playlist title.
+        """
         def action():
             p = playlists.propose(validation.playlist_constraints(
-                topic, total_duration_s, max_video_s, language, allow_unknown_language))
+                topic, total_duration_s, max_video_s, language, allow_unknown_language,
+                seed_video_ids=seed_video_ids))
             return {"proposal": {
                 "proposal_id": p.proposal_id,
                 "videos": [_video_row(v) | {"language": v.language} for v in p.videos],
                 "total_duration_s": p.total_duration_s,
                 "checks": jsonable(p.checks),
                 "unknown_language": list(p.unknown_language),
+                "seed_video_ids": list(p.constraints.seed_video_ids),
+                "skipped_seeds": list(p.skipped_seeds),
                 "write_cost": p.write_cost,
                 "expires_at": p.expires_at.isoformat(),
             }}
