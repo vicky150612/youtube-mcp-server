@@ -84,6 +84,52 @@ The repository owner sets it up once:
 | 2026-11-30 | schedule | FAIL: secret missing |
 | 2026-12-03 | manual (`workflow_dispatch`) on `e4a3da5` | PASS: secret added; live search and public metadata retrieval |
 
+## Stage 4 readiness (#78)
+
+Checks to finish before the Stage 4 demo (SK-04, NFR-03). Record each run
+here with its date; log any failure as a `defect` issue and in the defect log.
+
+### `local-check` on more than one machine
+
+| Date | Machine | OS, Python | Result | By |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 | Development machine 1 | Windows 11, Python 3.12.7 | PASS: 5/5 steps (643 tests) | AI-assisted run for #71 |
+| - | Second team member's machine | to record | **Open**: needs a second person and machine | - |
+
+Steps on the second machine: clone, create a Python 3.12 virtual
+environment, `python -m pip install -c constraints.txt -e ".[dev]"`, then run
+the `local-check` skill (`python scripts/local_check.py`) and copy the five
+report lines here.
+
+### Re-authorisation after the 7-day Testing-mode expiry
+
+Testing-mode refresh tokens last seven days, and `invalid_grant` must clear
+the credential and ask for re-authorisation
+([[brain/resources/youtube-api/oauth-testing-expiry]]). Unit tests cover the
+logic (`tests/unit/test_oauth.py::test_invalid_grant_erases_token_until_explicit_reauthorisation`,
+`tests/unit/test_oauth_flow.py::test_refresh_failure_deletes_token_with_reauth_instructions`);
+this manual check covers the real Google behaviour.
+
+1. Day 0: `python -m youtube_mcp.server --authorise`; call `auth_status` in
+   the demo client and note the date.
+2. Day 8 or later, without re-authorising: call `recommend_videos {}`. Expect
+   `auth_required` whose `next_action` names `--authorise`, and `auth_status`
+   reporting no stored grant.
+3. Run `--authorise` again, call `recommend_videos {}` and expect `ok`.
+4. Re-authorise again the day before the demo
+   ([ADR-0014](../adr/0014-demo-client.md)).
+
+| Authorised on | Checked on | Step 2 result | Step 3 result | By |
+| --- | --- | --- | --- | --- |
+| - | - | **Open**: needs a real Google account and a 7-day wait | - | - |
+
+### Weekly live smoke
+
+Add each Monday's `live.yml` run (and any manual run) to the table in
+[Live smoke workflow](#live-smoke-workflow) until the demo. Runs on record:
+2026-11-30 FAIL (secret missing), 2026-12-03 PASS (manual). The next
+scheduled runs are on Mondays at 10:18 UTC.
+
 ## Test layers
 
 | Layer | Folder | Count (2026-12-02) | Covers |
