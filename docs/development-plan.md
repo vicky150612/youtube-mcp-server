@@ -77,7 +77,8 @@ link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
   summary source (NFR-01), and Stage 4 needs a demo client with elicitation
   support (NFR-09, FR-05). *OD-04 decided 2026-12-03 in
   [ADR-0013](adr/0013-video-summary-source.md): metadata from
-  `get_video_details` only.*
+  `get_video_details` only. OD-02 decided 2026-12-03 in
+  [ADR-0014](adr/0014-demo-client.md): `scripts/demo_client.py`.*
 
 ### Shashank Peddi (`vicky150612`): server support for SK-05
 

@@ -32,6 +32,25 @@ Drop `--fixtures ...` for live mode once the environment variables in
 has granted read access. Playlist creation also needs a client that supports
 MCP form elicitation.
 
+### Demo client
+
+The Stage 4 demo uses `scripts/demo_client.py`
+([ADR-0014](../adr/0014-demo-client.md)), a terminal client on the official
+MCP SDK that supports elicitation:
+
+1. Install the project (`python -m pip install -c constraints.txt -e ".[dev]"`).
+2. Start it from the repository root:
+   `python scripts/demo_client.py --fixtures tests/fixtures/provider.json`.
+   Omit `--fixtures` for live mode after `--authorise`.
+3. At `mcp>`, type a tool name and JSON arguments, for example
+   `get_video_details {"video_ref": "Fixture0001"}`. Type `quit` to stop.
+4. `create_playlist_from_proposal` prints the server's question; only typing
+   `yes` creates the playlist. Add `--no-elicitation` to show that creation
+   then fails closed.
+
+Lines can be piped from a file to replay a demo script:
+`python scripts/demo_client.py --fixtures tests/fixtures/provider.json < demo.txt`.
+
 ## Response envelope
 
 Every tool returns structured content:

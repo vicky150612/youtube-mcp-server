@@ -49,6 +49,7 @@ individual Stage 2 issues were deleted; `-` means no issue was retained.
 
 | Decision | Status | Record |
 | --- | --- | --- |
+| OD-02 Demo MCP client | Decided 2026-12-03 (#73): `scripts/demo_client.py` on the official SDK; an AI client for SK-05 only if it passes the elicitation check; `tests/e2e/test_demo_client.py` | [ADR-0014](adr/0014-demo-client.md) |
 | OD-04 Video summary source for SK-05 | Decided 2026-12-03 (#68): metadata from `get_video_details` only, no transcripts or scraping | [ADR-0013](adr/0013-video-summary-source.md) |
 
 ## Testing requirements
