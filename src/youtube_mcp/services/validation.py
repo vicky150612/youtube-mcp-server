@@ -25,11 +25,13 @@ __all__ = [
     "periods",
     "playlist_constraints",
     "proposal_id",
+    "seed_video_ids",
     "video_id",
 ]
 
 MAX_REF_LENGTH = 2048
 MAX_COUNT = 50
+MAX_SEEDS = 50  # one videos.list batch (ADR-0012)
 MAX_PERIODS = 2
 MIN_TOPIC, MAX_TOPIC = 1, 200
 MIN_TOTAL_S, MAX_TOTAL_S = 60, 43_200
@@ -157,6 +159,24 @@ def periods(values: Any) -> tuple[Period, ...]:
     return tuple(result)
 
 
+def seed_video_ids(values: Any) -> tuple[str, ...]:
+    """Validate optional seed videos (ADR-0012): 1 to 50 video refs, normalised, de-duplicated.
+
+    ``None`` means no seeds. Each entry accepts the same forms as ``video_id``; the
+    first occurrence of a duplicate keeps its position.
+    """
+    if values is None:
+        return ()
+    if isinstance(values, (str, bytes, Mapping)) or not isinstance(values, Sequence):
+        raise ValidationError("seed_video_ids must be a list of video IDs or URLs.")
+    if not 1 <= len(values) <= MAX_SEEDS:
+        raise ValidationError(f"seed_video_ids must contain 1 to {MAX_SEEDS} videos.")
+    return tuple(dict.fromkeys(video_id(value) for value in values))
+
+
+_seed_video_ids = seed_video_ids  # playlist_constraints has a parameter of the same name
+
+
 def proposal_id(value: Any) -> str:
     """Return a syntactically valid proposal ID (URL-safe base64, 22 to 64 characters)."""
     if not isinstance(value, str) or not PROPOSAL_ID.fullmatch(value):
@@ -188,6 +208,7 @@ def playlist_constraints(
     language: Any = None,
     allow_unknown_language: Any = False,
     privacy: Any = "private",
+    seed_video_ids: Any = None,
 ) -> PlaylistConstraints:
     """Validate playlist proposal inputs and return ``PlaylistConstraints``."""
     if not isinstance(topic, str):
@@ -211,6 +232,7 @@ def playlist_constraints(
         raise ValidationError("allow_unknown_language must be true or false.")
     if privacy not in get_args(Privacy):
         raise ValidationError("privacy must be private, unlisted or public.")
+    seeds = _seed_video_ids(seed_video_ids)
     return PlaylistConstraints(
         topic=topic,
         total_duration_s=total,
@@ -218,4 +240,5 @@ def playlist_constraints(
         language=_language(language),
         allow_unknown_language=allow_unknown_language,
         privacy=privacy,
+        seed_video_ids=seeds,
     )
