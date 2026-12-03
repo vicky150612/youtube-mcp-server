@@ -4,6 +4,45 @@ All notable changes, grouped by stage. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are Git
 tags on `main` at the end of each stage.
 
+## [0.3.0] - Stage 3 (Testing and CI)
+
+Not yet tagged: tag `v0.3.0` on `main` after the Stage 3 PRs are reviewed and
+merged.
+
+### Added
+- `propose_playlist` takes optional `seed_video_ids` (1 to 50 video IDs or
+  URLs). Candidates then come from one `videos.list` call in the given order,
+  with no search (2 G); unusable seeds are listed in `skipped_seeds`
+  (ADR-0012, #64).
+- A deterministic playlist `analysis` (durations, channels, languages,
+  checks, one-line summary) in the `propose_playlist` and
+  `create_playlist_from_proposal` results (#65).
+- `video-to-playlist` skill (SK-05) and its five-step MCP end-to-end test
+  (#69, #70); ADR-0013 decides the summary source (metadata only, OD-04).
+- `scripts/demo_client.py`, a terminal MCP client with elicitation for the
+  Stage 4 demo, with tests; ADR-0014 decides the demo client (OD-02) (#73).
+- `constraints.txt` pins the versions installed by `ci.yml` and `live.yml`
+  (#76).
+- Coverage in CI with `pytest-cov` (line + branch, 85% threshold proposed;
+  90.0% measured), uploaded as the `coverage-report` artifact (#75).
+- `docs/testing/ci-plan.md`: the CI plan with gates, the live budget and
+  results of real runs (#74).
+- Negative and security tests from the TQ-04 gap review (#77), the seeded-path
+  tests (#66) and the Stage 4 readiness checklist (#78).
+- Brain: Stage 3 project and AI-session notes, and a resource note on strict
+  argument types. Stage 3 skill evaluations (#71) and the Stage 3 review note
+  (#79).
+
+### Fixed
+- D-05: MCP tool arguments were coerced by the SDK before validation (for
+  example `allow_unknown_language="yes"` opted in). Scalar arguments are now
+  `StrictInt` and `StrictBool`.
+
+### Changed
+- `brain/projects/youtube-mcp/stage-2.md` moved to `brain/archive/`.
+- The README, `docs/api/tools.md`, the Interface Plan, the system design and
+  `docs/traceability.md` describe the new parameters, models and skill.
+
 ## [0.2.0] - Stage 2 (Design)
 
 ### Added
