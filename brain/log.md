@@ -64,7 +64,7 @@ relevant requirement, issue, or pull request references.
 - **2026-12-02 - brain-refine (SK-02):** Real vault run. Before: 0 errors and
   0 warnings, but the content was stale. Moved `projects/youtube-mcp/stage-1.md`
   to [[brain/archive/stage-1]] with a pointer to its successor and relinked its
-  three inbound links. Added [[brain/projects/youtube-mcp/stage-2]],
+  three inbound links. Added [[brain/archive/stage-2]],
   [[brain/projects/youtube-mcp/stage-2-ai-session]] and
   [[brain/areas/engineering/review-and-branching]] (first `areas/` note).
   Corrected the stale "Review PR pending" entries above to the verified PRs
@@ -105,6 +105,17 @@ relevant requirement, issue, or pull request references.
   Q2 "Which desktop AI clients support MCP form elicitation?" is not in the
   vault: [[brain/resources/mcp/mcp-tools-and-elicitation]] lists it as an open
   question (see ADR-0014).
+
+- **2026-12-03 - brain-refine (SK-02):** Stage 3 real vault run. Moved
+  `projects/youtube-mcp/stage-2.md` to [[brain/archive/stage-2]] with a
+  pointer to its successor and relinked its inbound links. Added
+  [[brain/projects/youtube-mcp/stage-3]] and
+  [[brain/projects/youtube-mcp/stage-3-ai-session]]. Added the method names
+  to [[brain/resources/youtube-api/quota-buckets]] for the SK-03 ranking
+  finding (its score rose, but it still ranks 8th: a `brain_search.py`
+  follow-up), and updated [[brain/index]] and
+  [[brain/projects/youtube-mcp/overview]]. Requirements: SB-01, SB-02,
+  AIP-03. Issue #72.
 
 ## Source and relevance
 

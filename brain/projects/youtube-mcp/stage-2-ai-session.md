@@ -42,4 +42,4 @@ SE/TQ documents, the Brain refine run and the Stage 2 review.
 uncommitted. ADRs 0004-0011 are marked Proposed for the team to accept, and no
 secrets or credentials were used (fixture mode only).
 
-[[brain/projects/youtube-mcp/stage-2]]
+[[brain/archive/stage-2]]
