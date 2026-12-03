@@ -9,9 +9,9 @@ author: Jithamanyu404
 
 # YouTube quota buckets and reset
 
-The combined default budget is 10,000 units per day. Search and video
-upload each have a separate 100-call daily bucket. Every page counts as
-a request. Playlist and playlist item inserts each cost 50 combined
+The combined default budget is 10,000 units per day. Search
+(`search.list`) and video upload (`videos.insert`) each have a separate
+100-call daily bucket. Every page counts as a request. Playlist and playlist item inserts each cost 50 combined
 units. Daily counters reset at midnight Pacific, including DST.
 
 [[brain/projects/youtube-mcp/overview]]

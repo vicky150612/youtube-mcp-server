@@ -43,9 +43,11 @@ The SRS v1.0 and supporting product/workflow briefs are available locally and
 have been reviewed. The PDFs are excluded from Git by `.gitignore`; use the
 team-approved copies when checking this overview. The architecture/interface
 plan was agreed by all three members on 2026-11-29. All five FRs are
-implemented as MCP tools (PRs #42-#48). Stage 2 (design) is tracked in
-[[brain/projects/youtube-mcp/stage-2]], and the design with UML diagrams is in
-[[docs/architecture/System_Design|the system design]].
+implemented as MCP tools (PRs #42-#48). Stage 2 (design) is archived in
+[[brain/archive/stage-2]], and the design with UML diagrams is in
+[[docs/architecture/System_Design|the system design]]. Stage 3 (testing, CI
+and the `video-to-playlist` skill) is tracked in
+[[brain/projects/youtube-mcp/stage-3]].
 
 ## Sources and project references
 
@@ -59,4 +61,5 @@ implemented as MCP tools (PRs #42-#48). Stage 2 (design) is tracked in
 - Implementation issues: #2-#19 (closed). Requirement-level links are in
   `docs/traceability.md`.
 - [[brain/archive/stage-1|Stage 1 progress]] (archived)
-- [[brain/projects/youtube-mcp/stage-2|Stage 2 progress]]
+- [[brain/archive/stage-2|Stage 2 progress (archived)]]
+- [[brain/projects/youtube-mcp/stage-3|Stage 3 progress]]

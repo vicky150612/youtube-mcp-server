@@ -61,7 +61,7 @@ responsibility, so it lives in `areas/`. The full plan is in
 # Related notes
 
 - [[brain/projects/youtube-mcp/overview]]
-- [[brain/projects/youtube-mcp/stage-2]]
+- [[brain/archive/stage-2]]
 
 # Open questions
 

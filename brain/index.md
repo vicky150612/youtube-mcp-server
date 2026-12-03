@@ -15,16 +15,17 @@ archive.
 ## Project notes
 
 - [[brain/projects/youtube-mcp/overview|Project overview]]
-- [[brain/projects/youtube-mcp/stage-2|Stage 2 deliverables and progress]] (current)
+- [[brain/projects/youtube-mcp/stage-3|Stage 3 deliverables and progress]] (current)
 - [[brain/projects/youtube-mcp/playlist-confirmation-safety|Playlist confirmation safety]]
 - [[brain/projects/youtube-mcp/engagement-analysis-data|Engagement analysis data]]
 - [[brain/projects/youtube-mcp/stage-2-ai-session|Stage 2 deliverables AI session]]
+- [[brain/projects/youtube-mcp/stage-3-ai-session|Stage 3 and SK-05 AI session]]
 
 ## Design and decisions
 
 - [[docs/architecture/System_Design|System design and UML diagrams]]
 - [[docs/architecture/Architecture_and_Interface_Plan|Architecture and interface plan]]
-- ADR index: `docs/adr/README.md` (ADR-0001 to ADR-0011)
+- ADR index: `docs/adr/README.md` (ADR-0001 to ADR-0014)
 - Traceability: `docs/traceability.md`; plan: `docs/development-plan.md`
 
 ## Areas
@@ -33,8 +34,9 @@ archive.
 
 ## Skills
 
-`skills/brain-ingest`, `skills/brain-refine`, `skills/brain-query` and
-`skills/local-check`. Their evaluations are in `docs/testing/README.md`.
+`skills/brain-ingest`, `skills/brain-refine`, `skills/brain-query`,
+`skills/local-check` and `skills/video-to-playlist`. Their evaluations are in
+`docs/testing/README.md`; the CI plan is in `docs/testing/ci-plan.md`.
 
 ## Resources and activity
 
@@ -63,14 +65,15 @@ archive.
 
 ## Active work
 
-- Stage 2 (design) is on the `stage-2-design` branch, awaiting review; see
-  [[brain/projects/youtube-mcp/stage-2|Stage 2 progress]] and
-  [[docs/stage-reviews/stage-2-review|the Stage 2 review]].
-- Stage 3 next: the `video-to-playlist` skill, the CI plan and results, and
-  the defect log (see `docs/development-plan.md`).
+- Stage 3 (testing, CI and SK-05): see
+  [[brain/projects/youtube-mcp/stage-3|Stage 3 progress]]; the work is
+  uncommitted and awaiting PRs and review.
+- Stage 4 next: the live demo with `scripts/demo_client.py` (ADR-0014).
 
 ## Archive
 
+- [[brain/archive/stage-2|Stage 2 deliverables and progress]] and
+  [[docs/stage-reviews/stage-2-review|the Stage 2 review]] (tag `v0.2.0`).
 - [[brain/archive/stage-1|Stage 1 deliverables and progress]] and
   [[docs/stage-reviews/stage-1-review|the Stage 1 review]]: twelve
   `brain-ingest` research notes, which meets the ten-note minimum.
