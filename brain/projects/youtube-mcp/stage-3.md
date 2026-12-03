@@ -37,7 +37,7 @@ at the end.
 | #71 | Skill evaluations | Done, all PASS | `docs/testing/README.md`, nine rows dated 2026-12-03 |
 | #78 | Stage 4 readiness | Partly done | second machine, 7-day re-authorisation and weekly live rows open |
 | #72 | Brain notes and traceability | Done | this note, [[brain/projects/youtube-mcp/stage-3-ai-session]], [[docs/traceability]] |
-| #79 | Stage 3 review note | Next | `docs/stage-reviews/stage-3-review.md` |
+| #79 | Stage 3 review note | Drafted; team to agree | [[docs/stage-reviews/stage-3-review]] |
 | #67 | Release v0.3.0 | Next: changelog only | the `v0.3.0` tag is for the team after merge |
 
 Tests: 643 passed, 1 skipped, against 563 at the start of the stage.
