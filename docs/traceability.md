@@ -45,6 +45,12 @@ individual Stage 2 issues were deleted; `-` means no issue was retained.
 | SK-04 local-check | - | #26, #49 | `tests/unit/test_local_check.py`, `tests/integration/test_local_check_server.py`; evaluation 2026-12-02 | `skills/local-check/SKILL.md` | [[brain/resources/youtube-api/quota-buckets]], [[brain/areas/engineering/review-and-branching]]; ADR-0010 |
 | SK-05 video-to-playlist | Stage 3 | - | Stage 3 | - | [[brain/projects/youtube-mcp/playlist-confirmation-safety]] |
 
+## Open decisions
+
+| Decision | Status | Record |
+| --- | --- | --- |
+| OD-04 Video summary source for SK-05 | Decided 2026-12-03 (#68): metadata from `get_video_details` only, no transcripts or scraping | [ADR-0013](adr/0013-video-summary-source.md) |
+
 ## Testing requirements
 
 | Req | Evidence |

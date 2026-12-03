@@ -19,6 +19,6 @@ an ADR; supersede it with a new one.
 | [0010](0010-local-check-fixture-mode.md) | local-check runs in fixture mode | Accepted 2026-12-02 | SK-04, OD-08 |
 | [0011](0011-candidate-retrieval-under-search-budget.md) | Two search pages per tool call | Accepted 2026-12-02 | NFR-02, OD-09 |
 | [0012](0012-seeded-playlist-proposals.md) | `propose_playlist` accepts up to 50 seed video IDs (no search) | Proposed 2026-12-03 | SK-05, FR-05 |
+| [0013](0013-video-summary-source.md) | SK-05 summary from `get_video_details` metadata only (decides OD-04) | Proposed 2026-12-03 | SK-05, NFR-01, OD-04 |
 
-Open decisions not yet covered: OD-02 (demo MCP client) and OD-04 (video
-summary source for `video-to-playlist`), both needed for Stage 3 and 4.
+Open decisions not yet covered: OD-02 (demo MCP client), needed for Stage 4.
