@@ -42,6 +42,8 @@ MCP SDK that supports elicitation:
 2. Start it from the repository root:
    `python scripts/demo_client.py --fixtures tests/fixtures/provider.json`.
    Omit `--fixtures` for live mode after `--authorise`.
+   In live mode, the client forwards the `YOUTUBE_*` settings from its
+   PowerShell environment to the server subprocess.
 3. At `mcp>`, type a tool name and JSON arguments, for example
    `get_video_details {"video_ref": "Fixture0001"}`. Type `quit` to stop.
 4. `create_playlist_from_proposal` prints the server's question; only typing
