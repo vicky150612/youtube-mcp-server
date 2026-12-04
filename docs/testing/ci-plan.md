@@ -94,7 +94,8 @@ Failures of Fixture CI by gate:
 | 2026-12-03 | ci.yml | PR #62 / merge | `c29a48b` / `e4a3da5` | PASS / PASS |
 | 2026-12-03 | live.yml | `workflow_dispatch` | `e4a3da5` | PASS: live search and public metadata retrieval |
 | 2026-12-03 | ci.yml | PR #80 / merge | `5733a6a` / `07cf3ed` | PASS / PASS |
-| 2026-12-03 | local (Windows 11, Python 3.12.7) | Stage 3 working tree (#63 to #77) | uncommitted | PASS: 643 tests passed, 1 skipped; coverage 90.0% (measured at #75); ruff, docs and Brain audit clean |
+| 2026-12-03 | local (Windows 11, Python 3.12.7) | Stage 3 working tree (#63 to #77) | before the PRs | PASS: 643 tests passed, 1 skipped; coverage 90.0% (measured at #75); ruff, docs and Brain audit clean |
+| 2026-12-03 | ci.yml | PRs #81 to #97 / each merge | `fa9a758` (last merge) | PASS / PASS on all 17; coverage 91.05% line + branch (threshold 85%) |
 
 The constraints file (#76) and the coverage step (#75) have not yet run on
 GitHub; add the first CI run of the Stage 3 PR here, and add each weekly

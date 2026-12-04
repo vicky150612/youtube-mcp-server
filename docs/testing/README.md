@@ -2,7 +2,8 @@
 
 Test documentation for TQ-01 to TQ-08, including the dated Agent Skill
 evaluation record that TQ-07 requires before every stage submission and the
-defect log for TQ-08.
+defect log for TQ-08. The Stage 3 summary with the test case list and
+execution results is [docs/testing.md](../testing.md).
 
 ## How to run
 
@@ -32,6 +33,8 @@ report are uploaded as the `coverage-report` artifact (kept 14 days).
 | Date | Total (line + branch) | Threshold | Lowest modules |
 | --- | --- | --- | --- |
 | 2026-12-03 | 90.0% (611 tests, local, Windows) | 85% (proposed; agree in review) | `server.py` 33% (stdio entry point runs in a subprocess, not measured), `auth/tokens.py` 28% (OS keyring), `providers/live.py` 76% |
+| 2026-12-03 | 91.05% (hosted CI, Linux, `fa9a758`) | 85% | as above |
+
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
 
@@ -132,11 +135,11 @@ scheduled runs are on Mondays at 10:18 UTC.
 
 ## Test layers
 
-| Layer | Folder | Count (2026-12-02) | Covers |
+| Layer | Folder | Count (2026-12-04) | Covers |
 | --- | --- | --- | --- |
-| Unit (TQ-01) | `tests/unit/` | 416 tests | similarity scoring, duration parsing, playlist selection and constraints, validation, quota, cache, OAuth flow, errors, envelopes, Brain scripts, `local-check` |
-| Integration (TQ-02) | `tests/integration/` | 121 tests | each service with `FixtureProvider`; `LiveProvider` with `httpx.MockTransport` (library limits, writes, grants); `local-check` against the real fixture server |
-| End-to-end (TQ-03) | `tests/e2e/` | 26 tests | an MCP client against the stdio server: FR-01 to FR-05, elicitation accept, decline and unsupported, replay, cancel, invalid input, auth required |
+| Unit (TQ-01) | `tests/unit/` | 446 tests | similarity scoring, duration parsing, playlist selection and constraints, validation, quota, cache, OAuth flow, errors, envelopes, Brain scripts, `local-check` |
+| Integration (TQ-02) | `tests/integration/` | 138 tests | each service with `FixtureProvider`; `LiveProvider` with `httpx.MockTransport` (library limits, writes, grants); `local-check` against the real fixture server |
+| End-to-end (TQ-03) | `tests/e2e/` | 60 tests | an MCP client against the stdio server: FR-01 to FR-05, elicitation accept, decline and unsupported, replay, cancel, invalid input, auth required, strict argument types, the SK-05 workflow and the demo client |
 
 Negative tests (TQ-04) and quota rejection (TQ-06) are mapped test by test in
 [traceability.md](../traceability.md#testing-requirements). Fixtures in
@@ -186,13 +189,5 @@ submission and add new rows; never edit old rows.
 
 ## Defect log (TQ-08)
 
-| ID | Found | Defect | Fix | Regression test |
-| --- | --- | --- | --- | --- |
-| D-01 | 2026-11-29 | CI failed on every run since PR #26: unpinned ruff rules | Pinned `[tool.ruff.lint] select` | CI lint step |
-| D-02 | 2026-11-29 | MCP tools returned no structured content with `mcp` 2.3.0 (`-> dict`) | Return `dict[str, Any]` | `scripts/smoke_mcp.py` in CI; `tests/e2e/test_server.py` |
-| D-03 | 2026-12-02 | `LiveProvider.get_library()` read without limits and never set `Library.truncated`, despite ADR-0003 and the plan; the field did not exist, and services read it with `getattr` | Added the field and the four limit constants, capped paging, and a 58-unit pre-check | `tests/integration/test_live_library.py::test_large_library_stops_at_read_limits_and_sets_truncated`, `::test_library_pre_check_rejects_before_any_request` |
-| D-04 | 2026-12-02 | `local-check` reported 3 steps instead of the 5 that SK-04 requires, and had no FAIL-path test | Rewrote `scripts/local_check.py` with five reported steps | `tests/unit/test_local_check.py` |
-| D-05 | 2026-12-03 | MCP tool arguments were coerced by the SDK before validation: `n="5"`, `n=true` and `total_duration_s=600.0` were accepted, and `allow_unknown_language="yes"` (or `"on"`, `1`) opted in to unknown-language videos, bypassing `validation.playlist_constraints` (found in the #77 review; GitHub `defect` issue still to open) | `StrictInt` and `StrictBool` argument types in `mcp/tools.py` | `tests/e2e/test_strict_arguments.py` |
-
-Open a GitHub issue labelled `defect` for each new defect and link its
-regression test here.
+The defect log, with GitHub issue links, fixes and regression tests, is in
+[docs/defects.md](../defects.md).

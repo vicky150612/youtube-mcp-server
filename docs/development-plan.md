@@ -116,8 +116,8 @@ link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
 - Every member logs any defect they find as a `defect` issue with a
   regression test (TQ-08), authors at least one Brain note (SB-06), and
   reviews another member's PRs.
-- The Stage 3 review note (`docs/stage-reviews/stage-3-review.md`, #79) is
-  written together at the end.
+- The Stage 3 review note (`brain/projects/youtube-mcp/stage-3-review.md`,
+  #79) is written together at the end.
 
 ### Order
 

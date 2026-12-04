@@ -26,7 +26,8 @@ from youtube_mcp.mcp import schemas
 from youtube_mcp.services import validation
 from youtube_mcp.services.analysis import AnalysisService
 from youtube_mcp.services.playlist import (
-    PlaylistService, ProposalStore, analyse_playlist, format_duration, manual_export,
+    WRITE_SCOPE_CHECK_CALLS, PlaylistService, ProposalStore, analyse_playlist,
+    format_duration, manual_export,
 )
 from youtube_mcp.services.recommendation import RecommendationService
 from youtube_mcp.services.similarity import SimilarityService
@@ -65,12 +66,16 @@ def _clean(text: str) -> str:
 
 def confirmation_message(proposal) -> str:
     """The exact text the user confirms; it identifies the proposal by ID and digest."""
+    # Creation also reads channels.list (1 G each) for the owner and write-grant checks,
+    # so the question shows the same total as docs/api/tools.md (D-06).
+    reads = 1 + WRITE_SCOPE_CHECK_CALLS
     lines = [
         f"Create a {proposal.constraints.privacy} YouTube playlist titled "
         f"\"{_clean(proposal.constraints.topic)}\" with {len(proposal.videos)} videos "
         f"({format_duration(proposal.total_duration_s)} total)?",
         f"Proposal {proposal.proposal_id}, content digest {proposal.digest[:16]}.",
-        f"Estimated quota: {proposal.write_cost} units.",
+        f"Estimated quota: {proposal.write_cost + reads} units "
+        f"({proposal.write_cost} for writes, {reads} for account checks).",
     ]
     lines += [f"{i}. {_clean(v.title)} ({format_duration(v.duration_s)})"
               for i, v in enumerate(proposal.videos, 1)]

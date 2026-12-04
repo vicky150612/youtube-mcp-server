@@ -67,8 +67,8 @@ archive.
 
 - Stage 3 (testing, CI and SK-05): see
   [[brain/projects/youtube-mcp/stage-3|Stage 3 progress]] and
-  [[docs/stage-reviews/stage-3-review|the Stage 3 review]]; the work is
-  uncommitted and awaiting PRs and review.
+  [[brain/projects/youtube-mcp/stage-3-review|the Stage 3 review]]; merged in
+  PRs #81 to #97. Testing: [[docs/testing]]; defects: [[docs/defects]].
 - Stage 4 next: the live demo with `scripts/demo_client.py` (ADR-0014).
 
 ## Archive
