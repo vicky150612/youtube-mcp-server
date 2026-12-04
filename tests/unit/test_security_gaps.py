@@ -123,6 +123,12 @@ def test_titles_cannot_add_lines_to_the_confirmation_question(title):
     assert " " not in message and "\r" not in message
 
 
+def test_question_quota_matches_documented_creation_cost():
+    # D-06: tools.md gives 53 + 50 x videos; the question showed only the 50-unit writes.
+    lines = confirmation_message(proposal_with(["A", "B", "C"])).split("\n")
+    assert lines[2] == "Estimated quota: 203 units (200 for writes, 3 for account checks)."
+
+
 def test_long_titles_are_truncated_in_the_question():
     message = confirmation_message(proposal_with(["A" * 500]))
     assert max(len(line) for line in message.split("\n")) < 200
