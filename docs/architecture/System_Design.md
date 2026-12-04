@@ -706,7 +706,7 @@ fixed weights and renormalised when a feature is missing
 ### MCP surface
 The server currently exposes tools only. The project brief also mentions
 resources, so [ADR-0009](../adr/0009-mcp-tools-only-surface.md) (status:
-Proposed, needs a team decision) records keeping a tools-only surface for now
+Accepted 2026-12-02) records keeping a tools-only surface for now
 and the alternative of read-only resources. Agent Skills ship in `skills/` for
 the client to load.
 

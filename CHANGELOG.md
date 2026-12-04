@@ -37,9 +37,14 @@ merged.
 - D-05: MCP tool arguments were coerced by the SDK before validation (for
   example `allow_unknown_language="yes"` opted in). Scalar arguments are now
   `StrictInt` and `StrictBool`.
+- D-06: the playlist confirmation question now shows the full creation cost
+  (writes plus account checks), matching `docs/api/tools.md` (#99).
 
 ### Changed
 - `brain/projects/youtube-mcp/stage-2.md` moved to `brain/archive/`.
+- `docs/testing.md` (plan, test cases TC-01 to TC-43, results, skill
+  evaluations) and `docs/defects.md` (defect log with `defect` issues #98 to
+  #100) added; the Stage 3 review note moved to the Brain.
 - The README, `docs/api/tools.md`, the Interface Plan, the system design and
   `docs/traceability.md` describe the new parameters, models and skill.
 

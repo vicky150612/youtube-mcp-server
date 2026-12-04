@@ -118,3 +118,15 @@ tests/fixtures/provider.json`):
 `tests/e2e/test_video_to_playlist.py` drives these cases through an MCP
 client in CI. Record each evaluation run, dated, in `docs/testing/README.md`
 (TQ-07).
+
+## Test results
+
+| Date | Run | Result |
+| --- | --- | --- |
+| 2026-12-03 | Accept over the stdio fixture server with `scripts/demo_client.py` | PASS: private playlist created only after `yes`; analysis shown |
+| 2026-12-03 | Decline, and a client without elicitation | PASS: no playlist, manual export offered |
+| 2026-12-03 | `tests/e2e/test_video_to_playlist.py` (accept, decline x3, no elicitation, injection x2, over budget for search and write) | PASS: 9 of 9 |
+| 2026-12-04 | Same 9 tests after the D-06 fix (the question shows the full quota) | PASS: 9 of 9 |
+
+Test cases TC-15 to TC-23 in `docs/testing.md`; defect D-06 in
+`docs/defects.md`.

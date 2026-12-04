@@ -59,4 +59,9 @@ GitHub issues, PRs, review and the `v0.3.0` tag.
 uncommitted. ADRs 0012 to 0014 are Proposed. The coverage threshold is a
 proposal.
 
+**Outcome (2026-12-04).** The team merged the work issue by issue in PRs
+#81 to #97 with green CI. The findings became `defect` issues #98 to #100
+(D-05 to D-07), and the testing, defect and review documents were finalised
+([[brain/projects/youtube-mcp/stage-3-review]]).
+
 [[brain/projects/youtube-mcp/stage-3]]
