@@ -6,8 +6,8 @@ tags on `main` at the end of each stage.
 
 ## [0.3.0] - Stage 3 (Testing and CI)
 
-Not yet tagged: tag `v0.3.0` on `main` after the Stage 3 PRs are reviewed and
-merged.
+Release procedure: create tag `v0.3.0` from `main` after this approved
+submission merges.
 
 ### Added
 - `propose_playlist` takes optional `seed_video_ids` (1 to 50 video IDs or
@@ -23,7 +23,7 @@ merged.
   Stage 4 demo, with tests; ADR-0014 decides the demo client (OD-02) (#73).
 - `constraints.txt` pins the versions installed by `ci.yml` and `live.yml`
   (#76).
-- Coverage in CI with `pytest-cov` (line + branch, 85% threshold proposed;
+- Coverage in CI with `pytest-cov` (line + branch, approved 85% threshold;
   90.0% measured), uploaded as the `coverage-report` artifact (#75).
 - `docs/testing/ci-plan.md`: the CI plan with gates, the live budget and
   results of real runs (#74).
@@ -39,6 +39,8 @@ merged.
   `StrictInt` and `StrictBool`.
 - D-06: the playlist confirmation question now shows the full creation cost
   (writes plus account checks), matching `docs/api/tools.md` (#99).
+- D-07: Brain search now ranks concise, exact notes above longer partial
+  matches, with deterministic path tie-breaking (#100, PR #102).
 
 ### Changed
 - `brain/projects/youtube-mcp/stage-2.md` moved to `brain/archive/`.

@@ -65,11 +65,13 @@ archive.
 
 ## Active work
 
-- Stage 3 (testing, CI and SK-05): see
+- Stage 3 (testing, CI and SK-05) was accepted by Shashank Peddi
+  (`vicky150612`) on 2026-12-04. See
   [[brain/projects/youtube-mcp/stage-3|Stage 3 progress]] and
-  [[brain/projects/youtube-mcp/stage-3-review|the Stage 3 review]]; merged in
-  PRs #81 to #97. Testing: [[docs/testing]]; defects: [[docs/defects]].
-- Stage 4 next: the live demo with `scripts/demo_client.py` (ADR-0014).
+  [[brain/projects/youtube-mcp/stage-3-review|the Stage 3 review]]; D-07 was
+  fixed in PR #102. Testing: [[docs/testing]]; defects: [[docs/defects]].
+- Stage 4: complete the recorded live demo and manual readiness checks using
+  `scripts/demo_client.py` (ADR-0014).
 
 ## Archive
 

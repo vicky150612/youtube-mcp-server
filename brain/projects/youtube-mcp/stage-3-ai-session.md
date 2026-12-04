@@ -55,13 +55,18 @@ edit `ci.yml`; then the negative-test review (#77), the demo-client ADR
 machine's `local-check`, the 7-day re-authorisation, the weekly live runs,
 GitHub issues, PRs, review and the `v0.3.0` tag.
 
-**Human review needed.** Every Stage 3 change is AI-generated and
-uncommitted. ADRs 0012 to 0014 are Proposed. The coverage threshold is a
-proposal.
+**State at capture (2026-12-03).** The Stage 3 changes had not yet merged.
+ADRs 0012 to 0014 and the coverage threshold were proposals at that time.
 
 **Outcome (2026-12-04).** The team merged the work issue by issue in PRs
 #81 to #97 with green CI. The findings became `defect` issues #98 to #100
 (D-05 to D-07), and the testing, defect and review documents were finalised
 ([[brain/projects/youtube-mcp/stage-3-review]]).
+
+**Submission follow-up (2026-12-04).** PR #102 fixed D-07 and passed CI.
+Shashank Peddi (`vicky150612`) accepted ADRs 0012 to 0014, the 85% coverage
+threshold, and the Stage 3 review. The live demo, second-machine check, and
+seven-day re-authorisation check remain evidence to collect; they are not
+reported as completed.
 
 [[brain/projects/youtube-mcp/stage-3]]

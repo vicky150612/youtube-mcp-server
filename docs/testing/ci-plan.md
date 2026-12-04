@@ -29,7 +29,7 @@ Python 3.12:
 | 2 | `python -m build` | the sdist or wheel cannot be built | SK-04 step 1 |
 | 3 | `ruff check .` | a lint error under the pinned rule set | D-01 |
 | 4 | `git diff-tree --root -m --check HEAD` | the commit adds trailing whitespace or CRLF line endings | `.gitattributes` |
-| 5 | `pytest -q --cov` | any unit, integration or end-to-end test fails, or line + branch coverage falls below `fail_under` (85%, proposed) | TQ-01 to TQ-04, TQ-06 (#75) |
+| 5 | `pytest -q --cov` | any unit, integration or end-to-end test fails, or line + branch coverage falls below the approved `fail_under` threshold (85%) | TQ-01 to TQ-04, TQ-06 (#75) |
 | 6 | upload `coverage-report` | never gates; runs even after a failure | #75 |
 | 7 | `python scripts/smoke_mcp.py` | the stdio server does not start or `get_video_details` fails over MCP | NFR-09, D-02 |
 | 8 | `python scripts/validate_docs.py` | Brain metadata, wikilinks, local links or `SKILL.md` frontmatter are broken | SB-01, SK-01 to SK-05 |
@@ -95,11 +95,13 @@ Failures of Fixture CI by gate:
 | 2026-12-03 | live.yml | `workflow_dispatch` | `e4a3da5` | PASS: live search and public metadata retrieval |
 | 2026-12-03 | ci.yml | PR #80 / merge | `5733a6a` / `07cf3ed` | PASS / PASS |
 | 2026-12-03 | local (Windows 11, Python 3.12.7) | Stage 3 working tree (#63 to #77) | before the PRs | PASS: 643 tests passed, 1 skipped; coverage 90.0% (measured at #75); ruff, docs and Brain audit clean |
-| 2026-12-03 | ci.yml | PRs #81 to #97 / each merge | `fa9a758` (last merge) | PASS / PASS on all 17; coverage 91.05% line + branch (threshold 85%) |
+| 2026-12-03 | ci.yml | PRs #81 to #97 / each merge | `fa9a758` (last merge in this series) | PASS / PASS on all 17; coverage 91.05% line + branch (threshold 85%) |
+| 2026-12-04 | ci.yml | PR #101 and merge | `c699757` / `8b775ef` | PASS / PASS |
+| 2026-12-04 | ci.yml | PR #102 and merge | `241208b` / `90e60cb` | PASS / PASS |
 
-The constraints file (#76) and the coverage step (#75) have not yet run on
-GitHub; add the first CI run of the Stage 3 PR here, and add each weekly
-live run's result.
+The constraints file and coverage gate ran successfully in the Stage 3 CI
+workflow. The latest `main` run recorded here passed on 2026-12-04. Add each
+subsequent weekly live run to the live-smoke results.
 
 ## Changing this plan
 

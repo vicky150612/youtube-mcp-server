@@ -15,7 +15,8 @@ Checked against approved SRS v1.0, the team plan, and the attached repository sn
 
 ## Review and team integration
 
-- Proposed ADRs cover provider, Desktop OAuth, quota, and cache.
+- ADRs 0001-0003 document the provider, Desktop OAuth, quota, and cache
+  decisions; their current statuses are listed in [the ADR index](../adr/README.md).
 - Provider and cache modules are ready to wire into the feature services.
   The preflight, search scope, and confirmation interfaces are described in
   [the provider guide](../api/provider.md).
@@ -48,9 +49,11 @@ Checked against approved SRS v1.0, the team plan, and the attached repository sn
 | NFR-05.1-05.2, NFR-08, TQ-05, SEC-02, SEC-05 | #5, #6, #18 | Offline CI, secret scan, synthetic data and separately capped weekly read smoke | SK-04 / [[brain/resources/youtube-api/quota-buckets]] |
 | SE-03, SE-07, AIP-03 | #3, #16-#19 | Three ADRs, provider guide and session note | SK-01 / [[brain/projects/youtube-mcp/provider-ai-session]] |
 
-GitHub review references are pending. The first-page minimum for library
-fetches is known before dispatch, but the full cost of an unbounded library
-is discovered during pagination. Strict whole-library preflight under
+This handoff predates the merged PR references; see
+[the traceability matrix](../traceability.md) for the merged work. The
+first-page minimum for library fetches is known before dispatch, but the full
+cost of an unbounded library is discovered during pagination. Strict
+whole-library preflight under
 NFR-02.2 requires team agreement on a finite read plan. The finite workflows
 and individual requests in this contribution do preflight known costs.
 
