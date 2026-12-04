@@ -1,8 +1,9 @@
 # ADR-0014: Demo client for Stage 4
 
-- **Status:** Proposed
-- **Date:** 2026-12-03 (proposed)
-- **Deciders:** Jithamanyu (Jithamanyu404); review pending
+- **Status:** Accepted
+- **Date:** 2026-12-03 (accepted 2026-12-04)
+- **Deciders:** Jithamanyu (Jithamanyu404)
+- **Approved by:** Shashank Peddi (`vicky150612`), 2026-12-04
 - **Requirements:** NFR-09, FR-05, NFR-04, SK-05, SE-03, OD-02
 - **Issues/PRs:** #73 (this ADR); Stage 4 demo
 
@@ -29,9 +30,9 @@ Other facts:
 - Testing-mode tokens expire after seven days, so the demo machine must be
   re-authorised shortly before the demo
   ([[brain/resources/youtube-api/oauth-testing-expiry]]).
-- The vault does not record which desktop AI clients support form elicitation
-  for protocol `2026-07-28`. TODO (not in vault): capture that with
-  `brain-ingest` before choosing an AI client for the SK-05 part.
+- The terminal client is the supported primary demo client. A desktop AI
+  client is optional and must pass the fixture-based elicitation check before
+  it is used for the SK-05 portion.
 
 ## Options considered
 

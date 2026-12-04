@@ -2,8 +2,8 @@
 
 Requirement → issue → PR → test → skill → Brain note (SE-05). Requirement IDs
 are from the SRS. Update this file in the same PR that changes a requirement's
-code, tests, skill or notes. Last updated 2026-12-04 (Stage 3: issues #63 to #79 merged in PRs #81 to
-#97; defects #98 to #100).
+code, tests, skill or notes. Last updated 2026-12-04 (Stage 3: issues #63 to #79
+merged in PRs #81 to #97; D-07 fixed in PR #102).
 
 Issues and PRs are in
 [vicky150612/youtube-mcp-server](https://github.com/vicky150612/youtube-mcp-server).
@@ -33,7 +33,7 @@ individual Stage 2 issues were deleted; `-` means no issue was retained.
 | NFR-07 Provider isolation | #3, #5 | #31, #37 | `tests/unit/test_provider_protocol.py`, `test_fixture_provider.py` | - | [[brain/resources/youtube-api/api-methods]]; ADR-0001 |
 | NFR-08 Deterministic CI, live separation | #6, #75, #76 | #26, #33, #88, #89, #92 | `.github/workflows/ci.yml` (offline, coverage gate), `.github/workflows/live.yml` (weekly, capped), `constraints.txt` (pins); [docs/testing/ci-plan.md](testing/ci-plan.md) | local-check | ADR-0010 |
 | NFR-09 MCP compatibility | #8, #15, #73 | #35, #48, #91 | `tests/e2e/test_workflows.py::test_lists_all_ten_tools_with_read_only_hints`, `tests/e2e/test_server.py`, `tests/e2e/test_demo_client.py` | local-check | [[brain/resources/mcp/mcp-tools-and-elicitation]]; ADR-0006, ADR-0009 |
-| NFR-10 Deterministic computation | #9, #12, #100 | #42, #45 | `tests/unit/test_similarity_scoring.py`, `test_analysis.py`, `tests/unit/test_brain_search.py::test_ranking_is_deterministic` | - | [[brain/resources/algorithms/metadata-similarity-scoring]]; ADR-0005 |
+| NFR-10 Deterministic computation | #9, #12, #100 | #42, #45, #102 | `tests/unit/test_similarity_scoring.py`, `test_analysis.py`, `tests/unit/test_brain_search.py::test_ranking_is_deterministic`, `::test_short_exact_note_beats_long_partial_matches` | - | [[brain/resources/algorithms/metadata-similarity-scoring]]; ADR-0005 |
 | NFR-11 Documentation | - | #49 | `scripts/validate_docs.py` in CI | - | [docs/api/tools.md](api/tools.md), [docs/api/provider.md](api/provider.md), [System_Design.md](architecture/System_Design.md) |
 
 ## Skill requirements
@@ -42,11 +42,11 @@ individual Stage 2 issues were deleted; `-` means no issue was retained.
 | --- | --- | --- | --- | --- | --- |
 | SK-01 brain-ingest | #71 | #24, #25, #27, #30, #93 | Stage 1 evaluation in [docs/testing/README.md](testing/README.md); Stage 3 evaluation 2026-12-03 | `skills/brain-ingest/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/log]] |
 | SK-02 brain-refine | #71 | #49, #93 | `tests/unit/test_brain_audit.py`; seeded vault `tests/fixtures/brain_refine_eval/`; evaluation 2026-12-02; Stage 3 evaluation 2026-12-03 | `skills/brain-refine/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/resources/README]] |
-| SK-03 brain-query | #71, #100 | #49, #93 | `tests/unit/test_brain_search.py`; evaluation 2026-12-02 (ADR-0005 draft); Stage 3 evaluation 2026-12-03 (finding D-07) | `skills/brain-query/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/index]] |
+| SK-03 brain-query | #71, #100 | #49, #93, #102 | `tests/unit/test_brain_search.py`; evaluation 2026-12-02 (ADR-0005 draft); Stage 3 evaluation 2026-12-03 (finding D-07, fixed by #102) | `skills/brain-query/SKILL.md` | [[brain/resources/agent-skills/agent-skills-format]], [[brain/index]] |
 | SK-04 local-check | #71, #78 | #26, #49, #93, #94 | `tests/unit/test_local_check.py`, `tests/integration/test_local_check_server.py`; evaluation 2026-12-02; Stage 3 evaluation 2026-12-03 | `skills/local-check/SKILL.md` | [[brain/resources/youtube-api/quota-buckets]], [[brain/areas/engineering/review-and-branching]]; ADR-0010 |
 | SK-05 video-to-playlist | #63, #64, #65, #66, #68, #69, #70, #71 | #81, #82, #83, #84, #85, #86, #87, #93 | `tests/e2e/test_video_to_playlist.py` (accept, decline, no elicitation, injection, over budget); seeded-path tests in `tests/integration/test_playlist_proposals.py`; evaluation 2026-12-03 in [docs/testing/README.md](testing/README.md) | `skills/video-to-playlist/SKILL.md` | [[brain/projects/youtube-mcp/playlist-confirmation-safety]], [[brain/resources/mcp/mcp-tools-and-elicitation]], [[brain/resources/youtube-api/quota-buckets]]; ADR-0012, ADR-0013 |
 
-## Open decisions
+## Decision records
 
 | Decision | Status | Record |
 | --- | --- | --- |

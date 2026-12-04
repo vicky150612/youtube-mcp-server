@@ -1,7 +1,9 @@
 # Development Plan and Task Breakdown
 
-**Requirement:** SE-04. **Status:** Stage 3 split proposed, 2026-12-03. The SRS (`YT-MCP-SRS.pdf` v1.0) is the requirements authority;
-stage deliverables come from `SDLC_and_Workflow.pdf` section 7.
+**Requirement:** SE-04. **Status:** Stage 3 accepted by Shashank Peddi
+(`vicky150612`) on 2026-12-04; create its release tag after this submission is
+merged. The SRS (`YT-MCP-SRS.pdf` v1.0) is the requirements authority; stage
+deliverables come from `SDLC_and_Workflow.pdf` section 7.
 
 ## Team and ownership
 
@@ -35,7 +37,7 @@ In summary:
 | --- | --- | --- |
 | 1 Requirements | SRS, PARA vault with index and log, at least 10 `brain-ingest` notes, AGENTS.md, repo and CI skeleton | Done (see `docs/stage-reviews/stage-1-review.md`); tag `v0.1.0` created |
 | 2 Design | Architecture and design docs, diagrams, `brain-refine`, `brain-query`, first `local-check` | Done (merged in PR #49; ADRs 0004-0011 accepted 2026-12-02) |
-| 3 Testing and CI | CI plan and results, `video-to-playlist` with test results, defect log with regression tests, review note | In progress (task split below) |
+| 3 Testing and CI | CI plan and results, `video-to-playlist` with test results, defect log with regression tests, review note | Accepted 2026-12-04; tag `v0.3.0` after merge |
 | 4 Review | Live demo of FRs in a client, product skill end to end, `local-check` and `brain-query` live, a requirement walked from note to ADR, code and test, final tag | Planned |
 
 ## Stage 2 task breakdown
@@ -63,22 +65,20 @@ Stage 2 issues were deleted; link the merged PR directly from
 **Stage goal (SDLC section 7):** a continuous testing and CI plan with
 results, the `video-to-playlist` skill (SK-05) with test results, a defect
 log with regression tests, and the Stage 3 review note. Tag `v0.3.0` at the
-end. Split proposed on 2026-12-03. Each row has a GitHub issue (#63 to #79);
+end. The breakdown was established on 2026-12-03. Each row has a GitHub issue (#63 to #79);
 link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
 
-### Gaps found in the current code
+### Stage 3 implementation status
 
-- **SK-05 steps 2 to 3 do not connect.** `propose_playlist` builds candidates
-  from a topic search only (`PlaylistService.propose`), so it cannot turn the
-  FR-01 results for a seed video into a proposal.
-- **SK-05 step 5 has no source.** No tool returns a short analysis of a
-  proposed or created playlist.
-- **OD-04 and OD-02 are still open.** SK-05 step 1 needs a decided, compliant
-  summary source (NFR-01), and Stage 4 needs a demo client with elicitation
-  support (NFR-09, FR-05). *OD-04 decided 2026-12-03 in
-  [ADR-0013](adr/0013-video-summary-source.md): metadata from
-  `get_video_details` only. OD-02 decided 2026-12-03 in
-  [ADR-0014](adr/0014-demo-client.md): `scripts/demo_client.py`.*
+- Seeded proposals connect FR-01 similar-video results to SK-05 playlist
+  proposals; playlist analysis is returned by proposal and creation tools.
+- ADR-0013 selects `get_video_details` metadata as the SK-05 summary source.
+- ADR-0014 selects `scripts/demo_client.py` as the primary elicitation-capable
+  demo client. All three Stage 3 ADRs and the 85% coverage threshold were
+  approved by Shashank Peddi (`vicky150612`) on 2026-12-04.
+- The Stage 3 implementation and CI gates pass. Stage 4 still requires the
+  separately recorded live demo, second-machine check, and seven-day OAuth
+  re-authorisation evidence before the final `v1.0.0` release.
 
 ### Shashank Peddi (`vicky150612`): server support for SK-05
 
@@ -94,7 +94,7 @@ link it from the PR (`Closes #n`) and in [traceability.md](traceability.md).
 
 | Issue and task | Output | Requirement |
 | --- | --- | --- |
-| #68 ADR-0013: OD-04, summary source (proposed: metadata only, no transcripts or scraping) | `docs/adr/0013-*.md` | SE-03, SK-05, NFR-01 |
+| #68 ADR-0013: OD-04, metadata-only summary source (no transcripts or scraping) | `docs/adr/0013-*.md` | SE-03, SK-05, NFR-01 |
 | #69 `video-to-playlist` skill: summarise from `get_video_details`, `find_similar_videos`, `propose_playlist` with seeds, confirm, `create_playlist_from_proposal`, analysis. It cites Brain notes and never skips confirmation | `skills/video-to-playlist/SKILL.md` | SK-05, SB-03 |
 | #70 End-to-end test of all five steps through an MCP client on fixtures: accept, decline, no elicitation, injection title, over budget | `tests/e2e/` | SK-05, TQ-03, NFR-04 |
 | #71 Skill evaluations: SK-05 and a re-run of SK-01 to SK-04, dated | `docs/testing/README.md` | TQ-07 |
@@ -140,5 +140,5 @@ requirement to Brain note, ADR, code and test, and the `v1.0.0` tag.
 | --- | --- |
 | Search bucket (100/day) exhausted during demo preparation | ADR-0011 caps; rehearse on fixtures; live smoke budget in `live.yml` |
 | Testing-mode tokens expire after 7 days before the demo | Re-run `--authorise` the day before; ADR-0002 |
-| Unreviewed merges (PRs #31-#48 had no recorded review) | Review rule above; consider branch protection |
+| Historical PRs merged without recorded review | Preserve the history accurately; require an independent human approval for future PRs and enable branch protection |
 | New `mcp` release breaks CI | Pin or constrain dependencies in Stage 3 |

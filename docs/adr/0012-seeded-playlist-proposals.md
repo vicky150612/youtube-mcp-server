@@ -1,8 +1,9 @@
 # ADR-0012: Build a playlist proposal from seed videos
 
-- **Status:** Proposed
-- **Date:** 2026-12-03 (proposed)
-- **Deciders:** Vicky (vicky150612); review pending
+- **Status:** Accepted
+- **Date:** 2026-12-03 (accepted 2026-12-04)
+- **Deciders:** Vicky (vicky150612)
+- **Approved by:** Shashank Peddi (`vicky150612`), 2026-12-04
 - **Requirements:** SK-05, FR-05, FR-01, NFR-02, NFR-04, NFR-10, SE-03
 - **Issues/PRs:** #63 (this ADR), #64 (implementation), #65, #66, #69, #70
 

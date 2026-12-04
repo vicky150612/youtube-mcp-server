@@ -103,7 +103,8 @@ test. All test data is synthetic (`tests/fixtures/`); no real user data.
 | --- | --- | --- | --- |
 | 2026-12-03 | GitHub Actions `ci.yml`, PRs #81 to #97 and each merge | `fa9a758` (last merge) | PASS on all 17 PRs and merges; coverage 91.05% line + branch (threshold 85%) |
 | 2026-12-03 | GitHub Actions `live.yml` (manual) | `e4a3da5` | PASS: live search and public metadata retrieval |
-| 2026-12-04 | local, Windows 11, Python 3.12.7 | `stage-3-plan` | PASS: 644 passed, 1 skipped (446 unit, 138 integration, 60 e2e); ruff, docs validation and Brain audit clean; `local-check` 5/5 |
+| 2026-12-04 | local, Windows, Python 3.12.4 | `90e60cb` | PASS: 645 passed, 1 skipped (646 collected: 448 unit, 138 integration, 60 e2e); ruff, docs validation and Brain audit clean; `local-check` 5/5 |
+| 2026-12-04 | GitHub Actions `ci.yml`, PR #102 and merge to `main` | `241208b` / `90e60cb` | PASS on both runs |
 
 The one local skip is `unit/test_oauth_flow.py` (the protected-file token
 fallback is POSIX only); it runs in CI on Linux. Full CI history: [testing/ci-plan.md](testing/ci-plan.md#results).

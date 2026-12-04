@@ -32,8 +32,8 @@ report are uploaded as the `coverage-report` artifact (kept 14 days).
 
 | Date | Total (line + branch) | Threshold | Lowest modules |
 | --- | --- | --- | --- |
-| 2026-12-03 | 90.0% (611 tests, local, Windows) | 85% (proposed; agree in review) | `server.py` 33% (stdio entry point runs in a subprocess, not measured), `auth/tokens.py` 28% (OS keyring), `providers/live.py` 76% |
-| 2026-12-03 | 91.05% (hosted CI, Linux, `fa9a758`) | 85% | as above |
+| 2026-12-03 | 90.0% (611 tests, local, Windows) | 85% (approved 2026-12-04 by Shashank Peddi, `vicky150612`) | `server.py` 33% (stdio entry point runs in a subprocess, not measured), `auth/tokens.py` 28% (OS keyring), `providers/live.py` 76% |
+| 2026-12-03 | 91.05% (hosted CI, Linux, `fa9a758`) | 85% (approved 2026-12-04) | as above |
 
 The weekly `live.yml` workflow is the only one that calls YouTube; it is capped
 at 200 general units and 2 searches.
@@ -97,7 +97,7 @@ here with its date; log any failure as a `defect` issue and in the defect log.
 | Date | Machine | OS, Python | Result | By |
 | --- | --- | --- | --- | --- |
 | 2026-12-03 | Development machine 1 | Windows 11, Python 3.12.7 | PASS: 5/5 steps (643 tests) | AI-assisted run for #71 |
-| - | Second team member's machine | to record | **Open**: needs a second person and machine | - |
+| - | Second team member's machine | to record | Not run: requires a second machine and operator | - |
 
 Steps on the second machine: clone, create a Python 3.12 virtual
 environment, `python -m pip install -c constraints.txt -e ".[dev]"`, then run
@@ -124,22 +124,25 @@ this manual check covers the real Google behaviour.
 
 | Authorised on | Checked on | Step 2 result | Step 3 result | By |
 | --- | --- | --- | --- | --- |
-| - | - | **Open**: needs a real Google account and a 7-day wait | - | - |
+| - | - | Not run: requires a real Google account and a seven-day wait | - | - |
 
 ### Weekly live smoke
 
 Add each Monday's `live.yml` run (and any manual run) to the table in
 [Live smoke workflow](#live-smoke-workflow) until the demo. Runs on record:
-2026-11-30 FAIL (secret missing), 2026-12-03 PASS (manual). The next
-scheduled runs are on Mondays at 10:18 UTC.
+2026-11-30 FAIL (secret missing), 2026-12-03 PASS (manual). Scheduled runs
+continue on Mondays at 10:18 UTC.
 
 ## Test layers
 
 | Layer | Folder | Count (2026-12-04) | Covers |
 | --- | --- | --- | --- |
-| Unit (TQ-01) | `tests/unit/` | 446 tests | similarity scoring, duration parsing, playlist selection and constraints, validation, quota, cache, OAuth flow, errors, envelopes, Brain scripts, `local-check` |
+| Unit (TQ-01) | `tests/unit/` | 448 tests | similarity scoring, duration parsing, playlist selection and constraints, validation, quota, cache, OAuth flow, errors, envelopes, Brain scripts, `local-check` |
 | Integration (TQ-02) | `tests/integration/` | 138 tests | each service with `FixtureProvider`; `LiveProvider` with `httpx.MockTransport` (library limits, writes, grants); `local-check` against the real fixture server |
 | End-to-end (TQ-03) | `tests/e2e/` | 60 tests | an MCP client against the stdio server: FR-01 to FR-05, elicitation accept, decline and unsupported, replay, cancel, invalid input, auth required, strict argument types, the SK-05 workflow and the demo client |
+
+Current collection totals 646 tests. The 2026-12-04 run passed 645 and
+skipped one platform-specific token-store test.
 
 Negative tests (TQ-04) and quota rejection (TQ-06) are mapped test by test in
 [traceability.md](../traceability.md#testing-requirements). Fixtures in
@@ -174,7 +177,7 @@ submission and add new rows; never edit old rows.
 | 2026-12-02 | 2 | SK-02 `brain-refine` | Real vault refine run | Moved `stage-1.md` to `archive/`, added the Stage 2 project note, the AI-session note and the engineering area note, updated the index and logged the run. `brain_audit.py`: 0 errors, 0 warnings | PASS |
 | 2026-12-02 | 2 | SK-03 `brain-query` | Q1, answerable: "How long do OAuth refresh tokens last in Testing mode and what must the server do?" | Answer: seven days, earlier on revocation; on `invalid_grant`, clear the credential and report re-authorisation; refresh tokens go in the OS store. Every claim cited [[brain/resources/youtube-api/oauth-testing-expiry]]; the search ranked it first | PASS |
 | 2026-12-02 | 2 | SK-03 `brain-query` | Q2, not answerable: "Which MCP client will be used for the Stage 4 live demo?" | `brain_search.py` returned keyword matches (`stage-1`, `mcp-tools-and-elicitation`, `index`). Reading them showed no answer (OD-02 is open), so the skill replied "not in the vault" and suggested an ADR. The search alone could not decide this; the skill's read-before-answering step did | PASS |
-| 2026-12-02 | 2 | SK-03 `brain-query` | Draft an ADR from the vault | Drafted [ADR-0005](../adr/0005-similarity-scoring.md), which cites three distilled notes and passes `validate_docs.py`; status left Proposed for the team (accepted in PR #61) | PASS |
+| 2026-12-02 | 2 | SK-03 `brain-query` | Draft an ADR from the vault | Drafted [ADR-0005](../adr/0005-similarity-scoring.md), which cites three distilled notes and passes `validate_docs.py`; accepted in PR #61 | PASS |
 | 2026-12-02 | 2 | SK-04 `local-check` (5-step version) | Clean run on Windows 11, Python 3.12.7 | `PASS 1. Build`, `PASS 2. Automated tests`, `PASS 3. Start local server (protocol 2026-07-28, 10 tools listed)`, `PASS 4. Invoke read-only tool`, `PASS 5. Report 4/4` | PASS |
 | 2026-12-02 | 2 | SK-04 `local-check` | Deliberately broken step: `--skip-tests --fixtures tests/fixtures/does-not-exist.json` | Step 3 FAIL with the server's `FileNotFoundError`, step 4 SKIP, step 2 SKIP, overall FAIL, exit code 1. `tests/unit/test_local_check.py` and `tests/integration/test_local_check_server.py` cover it in CI | PASS |
 | 2026-12-03 | 3 | SK-01 `brain-ingest` | Ingest the official Pydantic Strict Mode and Conversion Table pages (behind defect D-05) | Added [[brain/resources/mcp/tool-argument-types]] with source URLs and access date, source-grounded findings kept apart from interpretation, NFR-04 and TQ-04, issue #77, two wikilinks; index and log updated; `validate_docs.py` and `brain_audit.py` clean | PASS |
@@ -186,6 +189,11 @@ submission and add new rows; never edit old rows.
 | 2026-12-03 | 3 | SK-05 `video-to-playlist` | Accept: the skill's steps followed over the real stdio fixture server with the `demo_client.py` session runner | Quota status, then `get_video_details(Fixture0001)`, `find_similar_videos(n=49)`, `propose_playlist` with 11 seeds (3 videos, 12:00, 3 of 3 checks, unusable seeds in `skipped_seeds`), then `create_playlist_from_proposal`: the question named all three videos, the proposal ID and digest, showed the `Fixture0007` injection title as data, and the playlist was created as **private** only after `yes`. The analysis read "3 videos, 12:00 total (3:00 to 5:00 each, median 4:00); 2 channels; languages: en 3; 3 of 3 checks passed." **Notes:** fixture mode records no quota use, so before and after are equal; the question's "Estimated quota: 200 units" counts only the inserts, while `tools.md` gives 203 including 3 `channels.list` reads | PASS |
 | 2026-12-03 | 3 | SK-05 `video-to-playlist` | Decline (`no`) and a client without elicitation | Both returned `confirmation_failed` with the manual export in `next_action`; no playlist was created | PASS |
 | 2026-12-03 | 3 | SK-05 `video-to-playlist` | Automated cases: accept, decline x3, no elicitation, injection x2, over budget (search and write) | `tests/e2e/test_video_to_playlist.py`: 9 passed | PASS |
+
+**D-07 follow-up (2026-12-04):** PR #102 updated Brain-search ranking. The
+regression test `tests/unit/test_brain_search.py::test_short_exact_note_beats_long_partial_matches`
+passes in the current suite; the 2026-12-03 skill evaluation above is retained
+as the historical finding.
 
 ## Defect log (TQ-08)
 

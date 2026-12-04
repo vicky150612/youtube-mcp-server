@@ -22,7 +22,7 @@ How to log a defect:
 | D-04 | 2026-12-02 | - | `local-check` reported 3 steps instead of the 5 that SK-04 requires, and had no FAIL-path test | Rewrote `scripts/local_check.py` with five reported steps (PR #49) | `tests/unit/test_local_check.py` | Fixed |
 | D-05 | 2026-12-03 | #98 | MCP tool arguments were coerced by the SDK before validation: `n="5"`, `n=true` and `total_duration_s=600.0` were accepted, and `allow_unknown_language="yes"` (or `"on"`, `1`) opted in to unknown-language videos, bypassing `validation.playlist_constraints` (found in the #77 review) | `StrictInt` and `StrictBool` argument types in `mcp/tools.py` (PR #90) | `tests/e2e/test_strict_arguments.py` | Fixed |
 | D-06 | 2026-12-03 | #99 | The playlist confirmation question showed "Estimated quota: 200 units" for three videos, while `docs/api/tools.md` gives 203: it left out the three `channels.list` reads (found in the SK-05 evaluation, #71) | The question shows the total and the split: "203 units (200 for writes, 3 for account checks)" | `tests/unit/test_security_gaps.py::test_question_quota_matches_documented_creation_cost` | Fixed |
-| D-07 | 2026-12-03 | #100 | `brain_search.py` ranked the note that answers a `search.list` quota question 8th, because raw term counts favour long notes (found in the SK-03 evaluation, #71) | BM25-style scoring normalises for note length, saturates repeated terms and keeps deterministic path tie-breaking | `tests/unit/test_brain_search.py::test_short_exact_note_beats_long_partial_matches` | Fixed locally; PR pending |
+| D-07 | 2026-12-03 | #100 | `brain_search.py` ranked the note that answers a `search.list` quota question 8th, because raw term counts favour long notes (found in the SK-03 evaluation, #71) | BM25-style scoring normalises for note length, saturates repeated terms and keeps deterministic path tie-breaking (PR #102) | `tests/unit/test_brain_search.py::test_short_exact_note_beats_long_partial_matches` | Fixed |
 
 ## Summary
 
@@ -30,4 +30,4 @@ How to log a defect:
 | --- | --- | --- | --- |
 | 1 | 2 | 2 | 0 |
 | 2 | 2 | 2 | 0 |
-| 3 | 3 | 2 | 1 (D-07, does not affect the MCP server) |
+| 3 | 3 | 3 | 0 |

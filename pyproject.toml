@@ -32,7 +32,8 @@ source = ["youtube_mcp"]
 branch = true
 
 [tool.coverage.report]
-# Proposed threshold (line + branch); measured 90% on 2026-12-03. Change only in review.
+# Approved 85% line + branch threshold; measured 91.05% in CI on 2026-12-03.
+# Approved by Shashank Peddi (vicky150612) on 2026-12-04.
 fail_under = 85
 skip_covered = true
 show_missing = true

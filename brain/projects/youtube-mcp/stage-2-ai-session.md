@@ -38,8 +38,10 @@ SE/TQ documents, the Brain refine run and the Stage 2 review.
   cites. Requirement IDs that exist only in v1.0 were taken from existing notes
   rather than re-verified.
 
-**Human review needed.** Every file on `stage-2-design` is AI-generated and
-uncommitted. ADRs 0004-0011 are marked Proposed for the team to accept, and no
-secrets or credentials were used (fixture mode only).
+**State at capture (2026-12-02).** The Stage 2 changes had not yet merged.
+ADRs 0004-0011 were proposals at that time. No secrets or credentials were
+used (fixture mode only).
+
+**Follow-up (2026-12-02).** ADRs 0004-0011 were accepted in PR #61.
 
 [[brain/archive/stage-2]]

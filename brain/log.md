@@ -84,8 +84,8 @@ relevant requirement, issue, or pull request references.
   [[brain/resources/youtube-api/similarity-metadata-fields]] and
   [[brain/projects/youtube-mcp/similarity-research-ai-session]]. ADRs
   0004 and 0006-0011 were drafted the same way, each citing at least one
-  distilled note. All are Proposed, pending team review. Requirements: SE-03,
-  SB-03.
+  distilled note. They were proposals at the time and were accepted in PR #61.
+  Requirements: SE-03, SB-03.
 
 - **2026-12-03 - brain-ingest (SK-01), Stage 3 evaluation:** Summarised the
   official Pydantic Strict Mode and Conversion Table pages (accessed

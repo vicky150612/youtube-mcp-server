@@ -1,8 +1,9 @@
 # ADR-0013: Video summary source for video-to-playlist
 
-- **Status:** Proposed
-- **Date:** 2026-12-03 (proposed)
-- **Deciders:** Saketh Kumar Reddy Chagari (ChadDadChag); review pending
+- **Status:** Accepted
+- **Date:** 2026-12-03 (accepted 2026-12-04)
+- **Deciders:** Saketh Kumar Reddy Chagari (ChadDadChag)
+- **Approved by:** Shashank Peddi (`vicky150612`), 2026-12-04
 - **Requirements:** SK-05, NFR-01, NFR-03, NFR-04, NFR-02, SE-03, OD-04
 - **Issues/PRs:** #68 (this ADR), #69 (skill)
 
@@ -38,8 +39,8 @@ The facts that matter:
 2. **Captions through the Data API `captions` endpoints.** Closer to the
    content, but they are outside the methods the provider uses today, need a
    broader OAuth scope than the minimum the SRS asks for (NFR-03), and many
-   videos have no captions available to a third party. TODO (not in vault):
-   record the captions access rules with `brain-ingest` if this is revisited.
+   videos have no captions available to a third party. If this option is
+   revisited, document the captions access rules with `brain-ingest` first.
 3. **Third-party transcript services or page scraping.** Out of scope: these
    are unofficial access paths (NFR-01, SRS 2.4).
 
