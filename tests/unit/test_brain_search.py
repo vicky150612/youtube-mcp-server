@@ -49,6 +49,24 @@ def test_ranking_is_deterministic(brain_search, vault):
     assert brain_search.search(query, vault) == brain_search.search(query, vault)
 
 
+def test_short_exact_note_beats_long_partial_matches(brain_search, tmp_path):
+    write(tmp_path / "brain/resources/quota-buckets.md",
+          "---\ntitle: YouTube quota buckets\nrequirements: [NFR-02]\nsource: s\n---\n\n"
+          "search.list permits 100 calls per day. Each search page costs one search call.\n")
+    for number in range(5):
+        write(tmp_path / f"brain/resources/long-partial-{number}.md",
+              f"---\ntitle: Long partial note {number}\nsource: s\n---\n\n"
+              + ("Search pages are discussed here. " * 80))
+
+    results = brain_search.search(
+        "How many search.list calls are available per day, and what does one search page cost?",
+        tmp_path,
+        top=3,
+    )
+
+    assert results[0]["path"] == "brain/resources/quota-buckets.md"
+
+
 def test_unanswerable_question_reports_no_notes(brain_search, vault, capsys):
     assert brain_search.main(["Which podcast app do we use?", "--root", str(vault)]) == 1
     assert "does not answer" in capsys.readouterr().out
