@@ -57,6 +57,21 @@ def test_parse(demo):
         demo.parse("auth_status [1, 2]")
 
 
+def test_server_environment_forwards_youtube_config_only(demo, monkeypatch):
+    expected = {
+        "YOUTUBE_QUOTA_PROJECT": "test-project",
+        "YOUTUBE_API_KEY": "test-key",
+        "YOUTUBE_READ_CLIENT_FILE": "read-client.json",
+        "YOUTUBE_WRITE_CLIENT_FILE": "write-client.json",
+    }
+    for name, value in expected.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("YOUTUBE_TOKEN_STORE", raising=False)
+    monkeypatch.setenv("UNRELATED_SECRET", "not-forwarded")
+
+    assert demo.server_environment() == expected
+
+
 def test_typing_yes_creates_the_playlist(demo, fixture_provider):
     printed, asked = drive(demo, fixture_provider, "yes\n")
     assert printed[0].startswith("Connected (MCP 2026-07-28); elicitation on")

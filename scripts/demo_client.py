@@ -20,11 +20,27 @@ elicitation support to show that creation then fails closed. Omit
 import argparse
 import asyncio
 import json
+import os
 import sys
 
 from mcp import Client, StdioServerParameters, types
 
 PROMPT = "mcp> "
+SERVER_ENV_VARS = (
+    "YOUTUBE_QUOTA_PROJECT",
+    "YOUTUBE_API_KEY",
+    "YOUTUBE_READ_CLIENT_FILE",
+    "YOUTUBE_WRITE_CLIENT_FILE",
+    "YOUTUBE_TOKEN_STORE",
+)
+
+
+def server_environment() -> dict[str, str]:
+    return {
+        name: value
+        for name in SERVER_ENV_VARS
+        if (value := os.environ.get(name)) is not None
+    }
 
 
 def parse(line: str) -> tuple[str, dict]:
@@ -99,7 +115,8 @@ def main(argv=None) -> int:
     server_args = ["-m", "youtube_mcp.server"]
     if args.fixtures:
         server_args += ["--fixtures", args.fixtures]
-    params = StdioServerParameters(command=sys.executable, args=server_args)
+    params = StdioServerParameters(
+        command=sys.executable, args=server_args, env=server_environment())
     asyncio.run(run(params, stdin_lines(sys.stdin.isatty()), read_answer,
                     elicitation=not args.no_elicitation))
     return 0
